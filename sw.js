@@ -1,10 +1,10 @@
 // Bolsillo: funciona sin conexión. La página se pide primero a la red (para coger las actualizaciones)
 // y, si no hay conexión, sale de la caché. Iconos y fuentes, de la caché.
-const CACHE = 'bolsillo-v18';
+const CACHE = 'bolsillo-v19';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './roboto.woff2'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE.map(path=>new Request(path,{cache:'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -16,7 +16,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (req.mode === 'navigate' || url.pathname.endsWith('/index.html')) {
-    e.respondWith(fetch(req).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return r; })
+    e.respondWith(fetch(req,{cache:'no-store'}).then((r) => { if(!r.ok)return r; const copy = r.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return r; })
       .catch(() => caches.match('./index.html')));
     return;
   }
