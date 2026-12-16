@@ -312,6 +312,40 @@ nav.tabs button:first-child svg{width:30px}
 .inicio .wallet .plastic{font-size:clamp(13px,4vw,16px)}
 .inicio .wallet .pocket b{overflow-wrap:anywhere}
 .openAccount{display:block;width:100%;text-align:left;overflow-wrap:anywhere}
+
+.cuenta .seg{position:static}
+.cuenta .list .ico.in,.inicio .acc .ico.in,.receipt .ico.in{background:#00eda9;color:#191919}
+.cuenta .list .ico.in svg{width:24px;height:24px}
+.cuenta .list .row .t2{margin-top:9px}
+.with-plan{position:relative}
+.with-plan .row .grow{padding-right:clamp(0px,calc(148px - 24vw),65px)}
+.with-plan .plan{position:absolute;bottom:6px;right:0;color:#0079d5;text-decoration:underline;font-size:clamp(13px,4vw,16px);min-height:40px;font-weight:700}
+#scrim{background:#0009}
+#sheet:has(.receipt){padding:8px 20px calc(11px + var(--safe-bottom));overscroll-behavior:contain}
+#sheet:has(.receipt) .grab{height:4px;width:32px;background:#bbb;margin:0 auto 8px}
+.receipt{overflow-wrap:anywhere;color:#191919}
+.receipt .tools{display:flex;justify-content:space-between;margin:0 -12px}
+.receipt .tools svg{stroke-width:1.4}
+.receipt .summary{text-align:center;margin:16px 0}
+.receipt .summary .ico{width:32px;height:32px;margin:0 auto 20px}
+.receipt .summary svg{width:28px;height:28px}
+.receipt .summary b{display:block;font-weight:500;font-size:24px;margin:7px 0 10px}
+.receipt .info{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid #ddd}
+.receipt .info small{display:block;margin-top:5px;font-weight:300;font-size:clamp(12px,3.55vw,14px)}
+.receipt .info .ib{margin-right:-9px}
+.receipt .notice{border:2px solid #e1e1e1;border-radius:6px;display:flex;margin-top:32px;overflow:hidden;font-weight:300;line-height:1.5}
+.receipt .notice span{background:#f5f5f5;flex:0 0 38px;text-align:center;padding-top:10px;font-weight:700;color:#666}
+.receipt .notice div{padding:9px}
+.receipt .notice button{color:#0078cf;text-decoration:underline;font-weight:700}
+.receipt .tools [data-more]{margin-left:auto}
+.receipt .info:first-of-type{padding-top:0}
+.receipt .summary+.info{padding-top:2px}
+.receipt .summary{margin-bottom:14px}
+.receipt .notice div{padding:6px 8px}
+.receipt .notice span{font-size:18px}
+.receipt .tools [data-more] svg{width:20px}
+.cuenta .list .row .t1,.cuenta .list .amt b{font-size:clamp(14px,4.08vw,16px)}
+@media(max-width:355px){.with-plan .row .grow{padding-right:42px}.receipt .notice{font-size:14px}}
 </style>
 </head>
 <body>
@@ -330,7 +364,7 @@ nav.tabs button:first-child svg{width:30px}
 <div id="scrim"></div>
 <div id="sheet" role="dialog" aria-modal="true"></div>
 <div id="toast" role="status"></div>
-<input type="file" id="file" accept=".csv,.txt,text/csv" hidden>
+<input type="file" id="file" accept=".csv,.txt,.json,text/csv,application/json" hidden>
 <input type="file" id="fileBk" accept=".json,application/json" hidden>
 <script>
 {
@@ -373,8 +407,14 @@ let ready={cfg:false,movs:false,huchas:false,tarjetas:false},store=null,base=nul
 let tab='todo',query='',month=today().slice(0,7);
 
 // ---------- Persistencia ----------
-const LKEY='bolsillo-v1';
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(d)Object.assign(S,d)}catch(e){}}
+const BASE='bolsillo-v1', PRIVATE='bolsillo-extracto-v1', ACTIVE='bolsillo-activo';
+let LKEY=BASE;
+function cambiarCuenta(key){
+  localStorage.setItem(ACTIVE,key);
+  location.replace(location.pathname+location.search+'#inicio');
+  location.reload();
+}
+function loadLocal(){try{if(localStorage.getItem(ACTIVE)===PRIVATE&&localStorage.getItem(PRIVATE))LKEY=PRIVATE;const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(d)Object.assign(S,d)}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}
 const coll=n=>store.doc(base).collection(n);
 async function put(n,item){
@@ -412,9 +452,13 @@ async function init(){
 
 // ---------- Cálculos ----------
 const isTr=m=>!!m.hucha;
-function sorted(){return [...S.movs].sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:(a.ts||0)-(b.ts||0))}
-function withBalance(){let s=Number(S.cfg.inicial)||0;return sorted().map(m=>({...m,saldo:(s+=Number(m.importe)||0)}))}
-const saldo=()=>S.movs.reduce((s,m)=>s+(Number(m.importe)||0),Number(S.cfg.inicial)||0);
+function sorted(){return [...S.movs].sort((a,b)=>(a.ordenFecha||a.fecha).localeCompare(b.ordenFecha||b.fecha)||(a.ts||0)-(b.ts||0))}
+const centimos=n=>Math.round((Number(n)||0)*100);
+function withBalance(){
+  let total=centimos(S.cfg.inicial);
+  return sorted().map(m=>({...m,saldo:(total+=centimos(m.importe))/100}));
+}
+const saldo=()=>S.movs.reduce((s,m)=>s+centimos(m.importe),centimos(S.cfg.inicial))/100;
 const saldoHucha=h=>S.movs.filter(m=>m.hucha===h.id).reduce((s,m)=>s-(Number(m.importe)||0),Number(h.inicial)||0);
 const gastoTarjeta=(t,mk=today().slice(0,7))=>S.movs.filter(m=>m.tarjeta===t.id&&mkey(m.fecha)===mk&&m.importe<0).reduce((s,m)=>s-m.importe,0);
 function monthStats(mk){let i=0,g=0;const cats={};for(const m of S.movs){if(mkey(m.fecha)!==mk||isTr(m))continue;if(m.importe>=0)i+=m.importe;else{g-=m.importe;const c=m.cat||'Otros gastos';cats[c]=(cats[c]||0)-m.importe}}return{i,g,cats}}
@@ -422,8 +466,23 @@ const shiftMonth=(mk,d)=>{let[y,m]=mk.split('-').map(Number);m+=d;while(m<1){m+=
 const mname=mk=>MES[Number(mk.slice(5))-1]+' '+mk.slice(0,4);
 
 // ---------- Vistas ----------
-const icoOf=m=>isTr(m)?`<span class="ico tr">${IC.tr}</span>`:m.importe>=0?`<span class="ico in">${IC.in}</span>`:`<span class="ico">${IC.out}</span>`;
-const movRow=(m,full)=>`<button class="row" data-mov="${esc(m.id)}">${icoOf(m)}<span class="grow"><span class="t1">${esc(full&&!String(m.concepto).includes('*')?String(m.concepto).toUpperCase():m.concepto)}</span><span class="t2">${full?fdate(m.fecha):rel(m.fecha)}</span></span><span class="amt"><b class="${m.importe>0?'pos':''}">${sgn(m.importe)}</b>${full?`<span class="t2">${eur(m.saldo)}</span>`:''}</span></button>`;
+function icoOf(m){
+  const positivo=m.importe>=0;
+  const icon=/bizum/i.test(m.concepto)?IC.send:isTr(m)||/transfer/i.test(m.concepto)?IC.tr:positivo?IC.in:IC.out;
+  return `<span class="ico ${positivo?'in':''}">${icon}</span>`;
+}
+function titulo(m){
+  const c=String(m.concepto);
+  return c===c.toUpperCase()?c.slice(0,1)+c.slice(1).toLowerCase():c;
+}
+function movRow(m,full){
+  const nombre=full?m.concepto:titulo(m);
+  const plan=full&&m.plazos&&m.importe<0;
+  const row=`<button class="row" data-mov="${esc(m.id)}">${icoOf(m)}
+    <span class="grow"><span class="t1">${esc(nombre)}</span><span class="t2">${full?fdate(m.fecha):rel(m.fecha)}</span></span>
+    <span class="amt"><b>${sgn(m.importe)}</b>${full&&!plan?`<span class="t2">${eur(m.saldo)}</span>`:''}</span></button>`;
+  return plan?`<div class="with-plan">${row}<button class="plan" data-plan="${esc(m.id)}">Pagar a plazos</button></div>`:row;
+}
 const railPos={};
 const rail=(id,items,cls='',n=1)=>`<div class="rail ${cls}" id="${id}" tabindex="0" aria-label="Desliza para ver más">${items}</div><div class="railnav" data-for="${id}"><button data-rail="${id}" data-d="-1" aria-label="Anterior">${IC.back}</button><span class="dots">${Array.from({length:n},(_,i)=>`<i class="${i===(railPos[id]||0)?'on':''}"></i>`).join('')}</span><button data-rail="${id}" data-d="1" aria-label="Siguiente" style="transform:scaleX(-1)">${IC.back}</button></div>`;
 // Cuando caben varias tarjetas, varias posiciones pueden coincidir al final.
@@ -493,7 +552,7 @@ function vInicio(){
   ${rail('rH',S.huchas.map(hCard).join('')+`<button class="card add" data-act="hucha">+ Nueva hucha</button>`,'sm',S.huchas.length+1)}
   <button class="btn" data-go="productos">Consultar todos mis productos</button>`;
 }
-const ibanDemo='ES•• •••• •••• •••• •••• 0000';
+const ibanActual=()=>/^[A-Z]{2}[0-9]{22}$/.test(S.cfg.iban||'')?S.cfg.iban.match(/.{4}/g).join(' '):'ES•• •••• •••• •••• •••• 0000';
 function vCuenta(){
   const pendiente=Number(S.cfg.pendiente)||0;
   let rows=[...withBalance()].reverse();
@@ -502,7 +561,7 @@ function vCuenta(){
   if(query){const q=query.toLowerCase();rows=rows.filter(m=>(m.concepto+' '+(m.cat||'')+' '+(m.nota||'')).toLowerCase().includes(q))}
   return `<div class="sub"><h3>Cuentas</h3></div>
   <div class="hero"><div>${esc(S.cfg.cuenta)}</div><div class="big">${eur(saldo())}</div>
-    <div class="iban"><span>IBAN:&nbsp; ${ibanDemo}</span><button data-act="iban" aria-label="Copiar IBAN ficticio"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><rect x="2" y="4" width="15" height="19" rx="3"/><path d="M8 4q0-3 3-3h8q3 0 3 3v13q0 3-3 3"/></svg></button></div>
+    <div class="iban"><span>IBAN:&nbsp; ${ibanActual()}</span><button data-act="iban" aria-label="Copiar IBAN"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><rect x="2" y="4" width="15" height="19" rx="3"/><path d="M8 4q0-3 3-3h8q3 0 3 3v13q0 3-3 3"/></svg></button></div>
   </div>
   <div class="acts">
     <button data-act="recibos"><span>${IC.plug}</span>Recibos</button>
@@ -563,7 +622,7 @@ function render(){
 function go(v){view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0);render();window.scrollTo(0,0)}
 
 // ---------- Hoja inferior ----------
-function openSheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('open');$('#scrim').classList.add('open');setTimeout(()=>$('#sheet').querySelector('input,select,button:not(.ib)')?.focus({preventScroll:true}),230)}
+function openSheet(html){$('#sheet').scrollTop=0;$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('open');$('#sheet').scrollTop=0;$('#scrim').classList.add('open');setTimeout(()=>$('#sheet').querySelector('input,select,button:not(.ib)')?.focus({preventScroll:true}),230)}
 function closeSheet(){$('#sheet').classList.remove('open');$('#scrim').classList.remove('open')}
 let tt=null;
 function toast(msg,undo){const t=$('#toast');t.innerHTML=esc(msg)+(undo?'<button id="undo">Deshacer</button>':'');t.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',5000);if(undo)$('#undo').onclick=()=>{undo();t.style.display='none'}}
@@ -573,18 +632,31 @@ const head=t=>`<div class="shd"><h4>${t}</h4><button class="ib" data-close aria-
 function sheetMov(m){
   const det=m&&!m._edit;
   if(det){
-    const wb=withBalance().find(x=>x.id===m.id);const h=S.huchas.find(x=>x.id===m.hucha),t=S.tarjetas.find(x=>x.id===m.tarjeta);
-    return openSheet(`${head('')}<div class="det">${icoOf(m)}<div>${esc(m.concepto)}</div><b class="${m.importe>0?'pos':''}">${sgn(m.importe)}</b><div>${rel(m.fecha)==='Hoy'||rel(m.fecha)==='Ayer'?rel(m.fecha)+' · '+fdate(m.fecha):fdate(m.fecha)}</div></div>
-     <div class="card" style="box-shadow:none;padding:0 2px">
-      <div class="row"><span class="grow"><span class="t2">Categoría</span><br>${esc(h?'Traspaso':m.cat||'—')}</span></div>
-      ${h?`<div class="row"><span class="grow"><span class="t2">Hucha</span><br>${esc(h.nombre)}</span></div>`:''}
-      ${t?`<div class="row"><span class="grow"><span class="t2">Tarjeta</span><br>${esc(t.nombre)}</span></div>`:''}
-      <div class="row"><span class="grow"><span class="t2">Saldo después</span><br>${eur(wb?.saldo)}</span></div>
-      ${m.nota?`<div class="row"><span class="grow"><span class="t2">Nota</span><br>${esc(m.nota)}</span></div>`:''}
-     </div>
-     <div class="actsrow"><button class="btn alt" data-edit="${esc(m.id)}">Editar</button><button class="btn dan" data-delmov="${esc(m.id)}">Borrar</button></div>`);
+    const t=S.tarjetas.find(x=>x.id===m.tarjeta);
+    const concepto=m.tipo||m.cat||'Movimiento';
+    const fecha=fdate(m.fecha)+(m.hora?' a las '+m.hora+'h.':'');
+    return openSheet(`<div class="receipt">
+      <div class="tools"><button class="ib" data-share="${esc(m.id)}" aria-label="Compartir movimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v9q0 2 2 2h12q2 0 2-2v-9M12 16V2m-5 5 5-5 5 5"/></svg></button>
+      <button class="ib" data-more="${esc(m.id)}" aria-label="Más opciones">${IC.dots}</button>
+      <button class="ib" data-close aria-label="Cerrar">${IC.x}</button></div>
+      <div class="summary">${icoOf(m)}<div>${esc(titulo(m))}</div><b>${sgn(m.importe)}</b><div>${esc(fecha)}</div></div>
+      <div class="info"><div>Número de cuenta<small>${ibanActual()}</small></div><button class="ib" data-act="iban" aria-label="Copiar IBAN"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="14" height="14" rx="1"/><path d="M7 7V3h14v14h-4"/></svg></button></div>
+      <div class="info"><div>Concepto<small>${esc(concepto.toUpperCase())}</small></div></div>
+      ${m.tipo==='COMPRA CON TARJETA'||t?`<div class="notice"><span>i</span><div>Para ver más detalles de este movimiento, consúltalo desde la tarjeta asociada. <button data-go="productos">Ir a Tarjetas</button></div></div>`:''}
+      </div>`);
   }
   if(m?.hucha)return sheetTr(m);
+  return formMovimiento(m);
+}
+function masMovimiento(m){
+  const wb=withBalance().find(x=>x.id===m.id),h=S.huchas.find(x=>x.id===m.hucha),t=S.tarjetas.find(x=>x.id===m.tarjeta);
+  openSheet(`${head('Más opciones')}
+      <p>Saldo después del movimiento · ${eur(wb?.saldo)}</p>
+      ${h?`<p>Hucha · ${esc(h.nombre)}</p>`:''}${t?`<p>Tarjeta · ${esc(t.nombre)}</p>`:''}
+      ${m.nota?`<p>${esc(m.nota)}</p>`:''}
+      <div class="actsrow"><button class="btn alt" data-edit="${esc(m.id)}">Editar</button><button class="btn dan" data-delmov="${esc(m.id)}">Borrar</button></div>`);
+}
+function formMovimiento(m){
   const ing=m?m.importe>0:false;
   openSheet(`${head(m?'Editar movimiento':'Nuevo movimiento')}
    <form id="fMov" data-id="${esc(m?.id||'')}">
@@ -632,6 +704,7 @@ function sheetTarjeta(t){
 }
 function sheetAjustes(){
   openSheet(`${head('Mi perfil')}
+   ${local&&localStorage.getItem(PRIVATE)?`<button class="link" data-act="cambiar">${LKEY===PRIVATE?'Volver a la cuenta anterior':'Abrir mi extracto privado'}</button>`:''}
    <form id="fCfg">
     <label>Nombre de la cuenta<input name="nom" required maxlength="40" value="${esc(S.cfg.cuenta)}"></label>
     <label>Saldo inicial (antes del primer movimiento)<input name="ini" inputmode="decimal" value="${String(S.cfg.inicial||0).replace('.',',')}"></label>
@@ -647,7 +720,7 @@ function sheetOperar(){
    <button class="row" data-act="gasto"><span class="ico">${IC.out}</span><span class="grow t1">Apuntar un gasto</span></button>
    <button class="row" data-act="ingreso"><span class="ico in">${IC.in}</span><span class="grow t1">Apuntar un ingreso</span></button>
    <button class="row" data-act="traspaso"><span class="ico tr">${IC.tr}</span><span class="grow t1">Traspaso a o desde una hucha</span></button>
-   <button class="row" data-act="importar"><span class="ico">${IC.dl}</span><span class="grow"><span class="t1">Importar extracto del banco</span><span class="t2">Fichero CSV con fecha, concepto e importe</span></span></button>
+   <button class="row" data-act="importar"><span class="ico">${IC.dl}</span><span class="grow"><span class="t1">Importar extracto del banco</span><span class="t2">CSV del banco o extracto privado de Bolsillo</span></span></button>
   </div>`);
 }
 
@@ -690,7 +763,7 @@ function sheetAyuda(){
 }
 
 // ---------- Importar CSV ----------
-const num=s=>{s=String(s||'').replace(/[€\s"]/g,'');if(!s)return NaN;if(s.includes(',')&&s.includes('.'))s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(s.includes(','))s=s.replace(',','.');return Number(s)};
+const num=s=>{s=String(s||'').replace(/EUR\s*$/i,'').replace(/[€\s"]/g,'');if(!s)return NaN;if(s.includes(',')&&s.includes('.'))s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(s.includes(','))s=s.replace(',','.');return Number(s)};
 const pdate=s=>{s=String(s||'').trim().replace(/"/g,'');let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(m){let y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+pad(m[2])+'-'+pad(m[1])}m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:null};
 function splitLine(l,d){const out=[];let cur='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===d&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(x=>x.trim())}
 function parseCSV(text){
@@ -702,18 +775,83 @@ function parseCSV(text){
   const h=rows[hi].map(c=>c.toLowerCase());
   const cF=h.findIndex(c=>/fecha/.test(c)),cI=h.findIndex(c=>/importe|cantidad/.test(c));
   let cC=h.findIndex(c=>/concepto|descrip|movimiento/.test(c));if(cC<0)cC=h.findIndex((c,i)=>i!==cF&&i!==cI);
-  const out=[];
+  const out=[],cS=h.indexOf('saldo');
   for(const r of rows.slice(hi+1)){const f=pdate(r[cF]),i=num(r[cI]);if(!f||!isFinite(i)||!i)continue;const con=(r[cC]||'Movimiento').slice(0,80);
     let cat=(AUTO.find(([re])=>re.test(con))||[])[1]||(i>0?'Otros ingresos':'Otros gastos');if(cat==='Bizum')cat=i>0?'Bizum recibido':'Bizum enviado';if(i>0&&!CATS_I.includes(cat))cat='Otros ingresos';if(i<0&&!CATS_G.includes(cat))cat='Otros gastos';
-    out.push({fecha:f,concepto:con,importe:Math.round(i*100)/100,cat})}
+    out.push({fecha:f,concepto:con,importe:Math.round(i*100)/100,cat,...(cS>=0&&Number.isFinite(num(r[cS]))?{saldoBanco:centimos(num(r[cS]))}:{})})}
   return out;
+}
+// El fichero privado se lee únicamente en este dispositivo.
+let preparado=null;
+function prepararExtracto(d){
+  preparado=null;
+  if(!local||d.formato!=='bolsillo-extracto-1'||typeof d.csv!=='string')throw Error();
+  if(localStorage.getItem(PRIVATE))return openSheet(`${head('Extracto ya guardado')}<p>Tu cuenta privada ya está guardada en este dispositivo. No se repetirán los movimientos.</p>${LKEY===PRIVATE?'':'<button class="btn" data-act="cambiar">Abrir mi cuenta privada</button>'}`);
+  const rows=parseCSV(d.csv);
+  if(!rows?.length||rows.length!==d.csv.trim().split(/\r?\n/).filter(l=>l.trim()).length-1)throw Error();
+  const iban=d.iban||'';
+  if(iban&&!/^ES\d{22}$/.test(iban))throw Error();
+  if(!Number.isSafeInteger(d.pendiente)||d.pendiente<0)throw Error();
+  const movs=rows.map((r,i)=>{
+    const extra=d.detalles?.[i];
+    if(!Number.isSafeInteger(r.saldoBanco)||!/^\d{4}-\d{2}-\d{2}$/.test(r.fecha))throw Error();
+    return {...r,id:uid()+i,ts:rows.length-i,plazos:extra?.plazos===true,
+      hora:/^\d\d:\d\d$/.test(extra?.hora)?extra.hora:'',tipo:String(extra?.tipo||'').slice(0,80)};
+  }).reverse();
+  const inicial=movs[0].saldoBanco-centimos(movs[0].importe);
+  let balance=inicial,anterior='';
+  for(const m of movs){
+    balance+=centimos(m.importe);
+    if(balance!==m.saldoBanco)throw Error();
+    // Una operación puede figurar fuera del orden de fechas por su contabilización.
+    anterior=m.ordenFecha=m.fecha<anterior?anterior:m.fecha;
+  }
+  const cfg={...S.cfg,cuenta:iban?'Cuenta corriente *'+iban.slice(-4):S.cfg.cuenta,iban,inicial:inicial/100,pendiente:d.pendiente/100};
+  preparado={cfg,movs,tarjetas:S.tarjetas,huchas:S.huchas.map(h=>({...h,inicial:saldoHucha(h)}))};
+  openSheet(`${head('Importar extracto privado')}
+    <p>${esc(cfg.cuenta)} · ${movs.length} movimientos<br>${fdate(movs[0].fecha)} – ${fdate(movs.at(-1).fecha)}</p>
+    <p>Saldo actual <b>${eur(balance/100)}</b><br>Cargos pendientes ${eur(cfg.pendiente)}<br>Saldo tras cargo ${eur((balance-d.pendiente)/100)}</p>
+    <p>Se guardará en este dispositivo. Podrás volver a tu cuenta anterior desde el perfil.</p>
+    <button class="btn" data-act="activar">Importar y abrir</button>`);
+}
+function activarExtracto(){
+  if(!preparado||!local)return;
+  try{
+    if(localStorage.getItem(PRIVATE))return toast('El extracto ya está guardado.');
+    localStorage.setItem(PRIVATE,JSON.stringify(preparado));
+    localStorage.setItem(ACTIVE,PRIVATE);
+  }catch{return toast('No se ha podido guardar el extracto. Comprueba el espacio disponible.')}
+  LKEY=PRIVATE;Object.assign(S,preparado);preparado=null;railPos.rC=0;
+  closeSheet();go('inicio');toast('Extracto guardado en este dispositivo.');
 }
 let pending=[];
 async function onFile(f){
-  const text=await f.text();const rows=parseCSV(text);
+  const text=await f.text();
+  if(text.trimStart().startsWith('{')){
+    try{return prepararExtracto(JSON.parse(text))}
+    catch{return toast('No se pudo validar el extracto privado. No se han cambiado tus datos.')}
+  }
+  const rows=parseCSV(text);
   if(!rows||!rows.length)return openSheet(`${head('Importar')}<p>No he encontrado movimientos en el fichero. Tiene que ser un CSV con columnas de <b>fecha</b>, <b>concepto</b> e <b>importe</b>. Si el banco te da un Excel, ábrelo y guárdalo como CSV.</p>`);
-  const seen=new Set(S.movs.map(m=>m.fecha+'|'+m.concepto+'|'+m.importe));
-  pending=rows.filter(r=>!seen.has(r.fecha+'|'+r.concepto+'|'+r.importe));
+  if(local&&rows.every(m=>m.saldoBanco!==undefined)&&!S.movs.length&&!localStorage.getItem(PRIVATE)){
+    try{return prepararExtracto({formato:'bolsillo-extracto-1',csv:text,pendiente:0})}
+    catch{return toast('Revisa el orden y los saldos del CSV. No se ha importado.')}
+  }
+  const clave=m=>JSON.stringify([m.fecha,m.concepto,centimos(m.importe),m.saldoBanco]);
+  const seen=new Map();
+  for(const m of S.movs)seen.set(clave(m),(seen.get(clave(m))||0)+1);
+  pending=rows.filter(m=>{
+    const k=clave(m);
+    if(!seen.get(k))return true;
+    seen.set(k,seen.get(k)-1);return false;
+  });
+  if(pending.length&&pending.every(m=>m.saldoBanco!==undefined)){
+    if(pending[0].fecha>=pending.at(-1).fecha)pending.reverse();
+    let balance=centimos(saldo());
+    if(!pending.every(m=>(balance+=centimos(m.importe))===m.saldoBanco)){
+      pending=[];return toast('El extracto no enlaza con tu saldo. No se ha importado.');
+    }
+  }
   const g=pending.filter(r=>r.importe<0).length;
   openSheet(`${head('Importar extracto')}<p>${rows.length} movimientos en el fichero · <b>${pending.length} nuevos</b> (${g} gastos, ${pending.length-g} ingresos). Los que ya tenías no se repiten.</p>
    <div class="list" style="max-height:40vh;overflow:auto;border-radius:10px;background:var(--soft)">${pending.slice(0,40).map(r=>`<div class="row"><span class="grow"><span class="t1">${esc(r.concepto)}</span><span class="t2">${fdate(r.fecha)} · ${esc(r.cat)}</span></span><b class="amt ${r.importe>0?'pos':''}">${sgn(r.importe)}</b></div>`).join('')}${pending.length>40?`<p class="empty">y ${pending.length-40} más…</p>`:''}</div>
@@ -793,7 +931,17 @@ document.addEventListener('click',e=>{
     f.cat.value='Devoluciones';f.imp.value=String(-m.importe).replace('.',',');
     return;
   }
+  if(d.more)return masMovimiento(S.movs.find(x=>x.id===d.more));
+  if(d.share){
+    const m=S.movs.find(x=>x.id===d.share);if(!m)return;
+    const text=[m.concepto,sgn(m.importe),fdate(m.fecha)].join(' · ');
+    if(navigator.share)return navigator.share({text}).catch(e=>{if(e.name!=='AbortError')toast('No se pudo compartir.')});
+    return navigator.clipboard.writeText(text).then(()=>toast('Movimiento copiado.')).catch(()=>toast('No se pudo copiar.'));
+  }
+  if(d.plan){const m=S.movs.find(x=>x.id===d.plan);if(m){sheetPlazos();$('#precio').value=String(-m.importe).replace('.',',');$('#precio').oninput()}return}
   const a=d.act;if(!a)return;
+  if(a==='activar')return activarExtracto();
+  if(a==='cambiar')return cambiarCuenta(LKEY===PRIVATE?BASE:PRIVATE);
   if(a==='nuevo'||a==='gasto')return sheetMov();
   if(a==='ingreso'){sheetMov();$('#tipo [data-t=i]').click();return}
   if(a==='traspaso')return sheetTr();
@@ -819,7 +967,7 @@ document.addEventListener('click',e=>{
     <button class="row" data-go="resumen">Mi resumen mensual</button>
     <button class="row" data-act="ajustes">Perfil y ajustes</button>`);
   if(a==='ajustes')return sheetAjustes();
-  if(a==='iban')return navigator.clipboard.writeText(ibanDemo).then(()=>toast('IBAN ficticio copiado.')).catch(()=>toast('No se pudo copiar.'));
+  if(a==='iban')return navigator.clipboard.writeText(ibanActual()).then(()=>toast('IBAN copiado.')).catch(()=>toast('No se pudo copiar.'));
   if(a==='pendientes')return openSheet(`${head('Cargos pendientes')}<form id="fPendiente">
     <label>Total previsto (€)<input name="total" inputmode="decimal" required value="${String(Number(S.cfg.pendiente)||0).replace('.',',')}"></label>
     <p>Este importe solo afecta a la previsión. Ajústalo cuando registres el gasto.</p>
@@ -855,7 +1003,7 @@ document.addEventListener('submit',e=>{
     putCfg({...S.cfg,pendiente:pendiente/100});closeSheet();return;
   }
   if(f.id==='fMov'){const imp=num(v('imp'));if(!(imp>0))return toast('Pon un importe mayor que 0.');const ing=$('#tipo [data-t=i]').getAttribute('aria-pressed')==='true';const old=S.movs.find(x=>x.id===f.dataset.id);
-    put('movs',{id:f.dataset.id||uid(),ts:old?.ts||Date.now(),fecha:v('fec'),concepto:v('con'),importe:Math.round((ing?imp:-imp)*100)/100,cat:v('cat'),tarjeta:ing?'':v('tar'),nota:v('nota')});closeSheet();return toast('Movimiento guardado.')}
+    put('movs',{...(old||{}),ordenFecha:old?.fecha===v('fec')?(old.ordenFecha||v('fec')):v('fec'),id:f.dataset.id||uid(),ts:old?.ts||Date.now(),fecha:v('fec'),concepto:v('con'),importe:Math.round((ing?imp:-imp)*100)/100,cat:v('cat'),tarjeta:ing?'':v('tar'),nota:v('nota')});closeSheet();return toast('Movimiento guardado.')}
   if(f.id==='fTr'){const imp=num(v('imp'));if(!(imp>0))return toast('Pon un importe mayor que 0.');const sale=$('#dir [data-t=d]').getAttribute('aria-pressed')==='true';const h=S.huchas.find(x=>x.id===v('huc'));const old=S.movs.find(x=>x.id===f.dataset.id);
     if(sale&&imp>saldoHucha(h)+(old?Math.max(0,old.importe):0)+1e-9)return toast('La hucha no tiene tanto saldo.');
     put('movs',{id:f.dataset.id||uid(),ts:old?.ts||Date.now(),fecha:v('fec'),concepto:(sale?'Traspaso desde hucha ':'Traspaso a hucha ')+h.nombre,importe:Math.round((sale?imp:-imp)*100)/100,hucha:h.id,cat:'Traspaso',nota:''});closeSheet();return toast('Traspaso hecho.')}
