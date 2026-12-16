@@ -29,7 +29,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:grid;grid-template-columns:92px 1fr 92px;align-items:center}
 header .hr{display:flex;justify-content:flex-end}
-.ib{position:relative}.dot{position:absolute;top:9px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--claret);border:2px solid var(--bg)}
+.ib{position:relative}
 header h1{margin:0;text-align:center;font-weight:500;font-size:19px;letter-spacing:.01em}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .ib svg{width:24px;height:24px}
@@ -367,7 +367,7 @@ nav.tabs button:first-child svg{width:30px}
 <header>
   <div><button class="ib" id="backAccount" data-go="inicio" aria-label="Volver a Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 5 9 12l7 7"/></svg></button><button class="ib" id="bHelp" aria-label="Ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.2-2.6 4"/><circle cx="12" cy="17.3" r=".9" fill="currentColor" stroke="none"/></svg></button></div>
   <h1>Bolsillo</h1>
-  <div class="hr"><button class="ib" id="bAv" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="m3 6 9 7 9-7"/></svg><i class="dot" id="avDot" hidden></i></button><button class="ib" id="bSet" aria-label="Perfil y ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.5" r="3.2"/><path d="M5.8 18.6c1.4-2.3 3.6-3.4 6.2-3.4s4.8 1.1 6.2 3.4"/></svg></button></div>
+  <div class="hr"><button class="ib" id="bAv" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="m3 6 9 7 9-7"/></svg></button><button class="ib" id="bSet" aria-label="Perfil y ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.5" r="3.2"/><path d="M5.8 18.6c1.4-2.3 3.6-3.4 6.2-3.4s4.8 1.1 6.2 3.4"/></svg></button></div>
 <div id="simBar" hidden><button data-act="simular">Simulación · Añadir</button><button data-act="salirSim">Salir</button></div>
 </header>
 <main id="view"><p class="empty">Cargando tus cuentas…</p></main>
@@ -464,11 +464,28 @@ function seedHuchas(){
   for(const n of ['Hacienda','Ahorros'])if(!has(n))S.huchas.push({id:uid()+n.slice(0,2),nombre:n,objetivo:0,inicial:4000});
   S.cfg={...S.cfg,seedHuchas1:true};saveLocal();
 }
+// Los acumulados de la captura no son cargos adicionales en la cuenta.
+function iniciarTarjetas(){
+  if(S.cfg.tarjetasIniciales)return;
+  const ejemplos=[
+    {nombre:'Tarjeta crédito',limite:200,acumulado:20000},
+    {nombre:'Tarjeta débito',limite:0,acumulado:123712}
+  ];
+  const nuevas=[];
+  for(const t of ejemplos){
+    const nombre=t.nombre.toLocaleLowerCase('es');
+    if(S.tarjetas.some(c=>c.nombre.trim().toLocaleLowerCase('es')===nombre))continue;
+    nuevas.push({...t,id:uid(),mesInicial:'2026-12'});
+  }
+  S.tarjetas.unshift(...nuevas);
+  S.cfg.tarjetasIniciales=true;
+  saveLocal();
+}
 async function init(){
   const db=await window.claude?.use?.('db').catch(()=>null);
   const user=db?await window.claude.use('user').catch(()=>null):null;
   const id=user?await user.id().catch(()=>null):null;
-  if(!db||!id){local=true;loadLocal();seedHuchas();for(const k in ready)ready[k]=true;render();return}
+  if(!db||!id){local=true;loadLocal();seedHuchas();iniciarTarjetas();for(const k in ready)ready[k]=true;render();return}
   store=db;base='data/users/'+id+'/app';
   const timer=setTimeout(()=>{if(!Object.values(ready).every(Boolean))toast('Tus datos tardan en llegar; revisa la conexión.')},10000);
   const done=k=>{ready[k]=true;if(Object.values(ready).every(Boolean))clearTimeout(timer);render()};
@@ -486,7 +503,10 @@ function withBalance(){
 }
 const saldo=()=>S.movs.reduce((s,m)=>s+centimos(m.importe),centimos(S.cfg.inicial))/100;
 const saldoHucha=h=>S.movs.filter(m=>m.hucha===h.id).reduce((s,m)=>s-(Number(m.importe)||0),Number(h.inicial)||0);
-const gastoTarjeta=(t,mk=today().slice(0,7))=>S.movs.filter(m=>m.tarjeta===t.id&&mkey(m.fecha)===mk&&m.importe<0).reduce((s,m)=>s-m.importe,0);
+function gastoTarjeta(t,mk=today().slice(0,7)){
+  const base=t.mesInicial===mk?Number(t.acumulado)||0:0;
+  return S.movs.reduce((sum,m)=>m.tarjeta===t.id&&mkey(m.fecha)===mk&&m.importe<0?sum-centimos(m.importe):sum,base)/100;
+}
 function monthStats(mk){let i=0,g=0;const cats={};for(const m of S.movs){if(mkey(m.fecha)!==mk||isTr(m))continue;if(m.importe>=0)i+=m.importe;else{g-=m.importe;const c=m.cat||'Otros gastos';cats[c]=(cats[c]||0)-m.importe}}return{i,g,cats}}
 const shiftMonth=(mk,d)=>{let[y,m]=mk.split('-').map(Number);m+=d;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+pad(m)};
 const mname=mk=>MES[Number(mk.slice(5))-1]+' '+mk.slice(0,4);
@@ -643,7 +663,6 @@ function render(){
   document.querySelectorAll('nav.tabs [aria-current]').forEach(b=>b.setAttribute('aria-current','page'));
   window.scrollTo(0,sy);
   document.querySelectorAll('.rail').forEach(r=>{r.scrollLeft=railStops(r)[railPos[r.id]]||0;syncRail(r)});
-  $('#avDot').hidden=!avisos().length;
   if(a==='q'&&$('#q')){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 }
 function go(v){view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0);render();window.scrollTo(0,0)}
@@ -724,6 +743,7 @@ function sheetTarjeta(t){
   openSheet(`${head(t?'Tarjeta':'Nueva tarjeta')}
    <form id="fTar" data-id="${esc(t?.id||'')}">
     <label>Nombre<input name="nom" required maxlength="30" value="${esc(t?.nombre||'')}" placeholder="Tarjeta débito"></label>
+    ${t?.mesInicial===today().slice(0,7)?`<label>Gasto inicial del mes (€)<input name="acumulado" inputmode="decimal" value="${(t.acumulado/100).toFixed(2).replace('.',',')}"></label><p class="note">Se suma a las compras que apuntes con esta tarjeta. No modifica el saldo de la cuenta.</p>`:''}
     <label>Límite mensual (€, opcional)<input name="lim" inputmode="decimal" value="${t?.limite?String(t.limite).replace('.',','):''}"></label>
     <div class="actsrow"><button class="btn" type="submit">Guardar</button></div>
     ${t?`<button type="button" class="btn dan" data-deltar="${esc(t.id)}">Borrar tarjeta</button>`:''}
@@ -756,6 +776,7 @@ function sheetSimular(){
       </div>
       <label>Importe (€)<input name="cantidad" inputmode="decimal" autocomplete="off" placeholder="0,00" required></label>
       <label>Concepto (opcional)<input name="concepto" maxlength="80" placeholder="Ej. Cena"></label>
+      <label id="simTarjeta">Tarjeta (opcional)<select name="tarjeta"><option value="">Ninguna</option>${S.tarjetas.map(t=>`<option value="${esc(t.id)}">${esc(t.nombre)}</option>`).join('')}</select></label>
       <section class="hero" aria-live="polite">
         <div>Saldo actual <b>${eur(saldoBase/100)}</b></div>
         <div>Te quedarían <strong id="simSaldo"></strong></div>
@@ -779,6 +800,7 @@ function sheetSimular(){
   input.oninput=actualizar;
   form.querySelectorAll('[data-sim]').forEach(btn=>btn.onclick=()=>{
     tipo=btn.dataset.sim;
+    $('#simTarjeta').hidden=tipo!=='gasto';
     form.querySelectorAll('[data-sim]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
     con.placeholder=tipo==='bizum'?'Ej. Ana':tipo==='ingreso'?'Ej. Nómina':'Ej. Cena';
     actualizar();
@@ -789,7 +811,7 @@ function sheetSimular(){
     const texto=con.value.trim();
     const concepto=tipo==='bizum'?'Bizum recibido'+(texto?' · '+texto:''):texto||(importe<0?'Gasto':'Ingreso');
     const cat=tipo==='bizum'?'Bizum recibido':importe<0?'Otros gastos':'Otros ingresos';
-    const movimiento={id:uid(),fecha:today(),ts:Date.now(),concepto,importe:importe/100,cat,tarjeta:'',nota:''};
+    const movimiento={id:uid(),fecha:today(),ts:Date.now(),concepto,importe:importe/100,cat,tarjeta:tipo==='gasto'?form.elements.tarjeta.value:'',nota:''};
     const copia={...S,movs:[...S.movs,movimiento]};
     try{localStorage.setItem(simKey(),JSON.stringify(copia))}
     catch{return toast('No se pudo guardar la simulación. Comprueba el espacio disponible.')}
@@ -828,19 +850,8 @@ function sheetNomina(){
 }
 
 // ---------- Avisos y ayuda ----------
-function avisos(){
-  const out=[],mk=today().slice(0,7);
-  for(const t of S.tarjetas){const l=Number(t.limite)||0,g=gastoTarjeta(t);if(l&&g>=l)out.push(['Tarjeta '+t.nombre,'Has llegado al límite del mes: '+eur(g)+' de '+eur(l)+'.']);else if(l&&g>=l*.8)out.push(['Tarjeta '+t.nombre,'Llevas el '+Math.round(g/l*100)+' % del límite del mes ('+eur(g)+' de '+eur(l)+').'])}
-  for(const h of S.huchas){const o=Number(h.objetivo)||0;if(o&&saldoHucha(h)>=o)out.push(['Hucha '+h.nombre,'¡Objetivo conseguido! Tiene '+eur(saldoHucha(h))+'.'])}
-  if(S.movs.length&&saldo()<0)out.push(['Saldo en negativo','La cuenta está en '+eur(saldo())+'.']);
-  const st=monthStats(mk);if(st.g>st.i&&st.i>0)out.push(['Este mes gastas más de lo que entra',eur(st.g)+' de gastos frente a '+eur(st.i)+' de ingresos.']);
-  const rec=S.movs.filter(m=>mkey(m.fecha)===mk&&m.cat==='Recibos');if(rec.length)out.push(['Recibos de '+MES[Number(mk.slice(5))-1],rec.length+' recibo(s) por '+eur(-rec.reduce((s,m)=>s+m.importe,0))+'.']);
-  if(local&&S.movs.length){const u=S.cfg.ultimaCopia;const dias=u?Math.floor((new Date(today())-new Date(u))/864e5):null;if(dias==null||dias>=30)out.push(['Haz una copia de seguridad',u?'La última fue hace '+dias+' días.':'Todavía no has hecho ninguna. Perfil → Hacer copia.'])}
-  return out;
-}
 function sheetAvisos(){
-  const a=avisos();
-  openSheet(`${head('Avisos')}${a.length?`<div class="oplist">${a.map(([t,d])=>`<div class="row"><span class="ico tr">${IC.cal}</span><span class="grow"><span class="t1" style="white-space:normal">${esc(t)}</span><span class="t2" style="font-size:14px">${esc(d)}</span></span></div>`).join('')}</div>`:'<p class="empty">No tienes avisos.</p>'}`);
+  openSheet(head('Avisos'));
 }
 function sheetAyuda(){
   openSheet(`${head('Ayuda')}<div style="font-size:15px">
@@ -911,7 +922,7 @@ function activarExtracto(){
     localStorage.setItem(PRIVATE,JSON.stringify(preparado));
     localStorage.setItem(ACTIVE,PRIVATE);
   }catch{return toast('No se ha podido guardar el extracto. Comprueba el espacio disponible.')}
-  LKEY=PRIVATE;Object.assign(S,preparado);preparado=null;railPos.rC=0;
+  LKEY=PRIVATE;Object.assign(S,preparado);iniciarTarjetas();preparado=null;railPos.rC=0;
   closeSheet();go('inicio');toast('Extracto guardado en este dispositivo.');
 }
 let pending=[];
@@ -1102,7 +1113,15 @@ document.addEventListener('submit',e=>{
     if(sale&&imp>saldoHucha(h)+(old?Math.max(0,old.importe):0)+1e-9)return toast('La hucha no tiene tanto saldo.');
     put('movs',{id:f.dataset.id||uid(),ts:old?.ts||Date.now(),fecha:v('fec'),concepto:(sale?'Traspaso desde hucha ':'Traspaso a hucha ')+h.nombre,importe:Math.round((sale?imp:-imp)*100)/100,hucha:h.id,cat:'Traspaso',nota:''});closeSheet();return toast('Traspaso hecho.')}
   if(f.id==='fHuc'){put('huchas',{id:f.dataset.id||uid(),nombre:v('nom'),objetivo:num(v('obj'))||0,inicial:num(v('ini'))||0});closeSheet();return toast('Hucha guardada.')}
-  if(f.id==='fTar'){put('tarjetas',{id:f.dataset.id||uid(),nombre:v('nom'),limite:num(v('lim'))||0});closeSheet();return toast('Tarjeta guardada.')}
+  if(f.id==='fTar'){
+    const t={...S.tarjetas.find(x=>x.id===f.dataset.id),id:f.dataset.id||uid(),nombre:v('nom'),limite:num(v('lim'))||0};
+    if(f.elements.acumulado){
+      const base=num(v('acumulado'));
+      if(!Number.isFinite(base)||base<0)return toast('Revisa el gasto inicial.');
+      t.acumulado=centimos(base);
+    }
+    put('tarjetas',t);closeSheet();return toast('Tarjeta guardada.');
+  }
   if(f.id==='fCfg'){putCfg({...S.cfg,cuenta:v('nom'),inicial:num(v('ini'))||0});closeSheet();return toast('Ajustes guardados.')}
 });
 const fromHash=()=>{const h=location.hash.slice(1);view=VIEWS[h]?h:'inicio';render();window.scrollTo(0,0)};
