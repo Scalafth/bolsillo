@@ -270,7 +270,7 @@ nav.tabs button[aria-current=page] svg{color:#00edac}
 .cuenta .pair button:after{content:"";position:absolute;inset:-10px 0}
 .cuenta .seg{top:calc(44px + var(--safe-top));margin:36px calc(-1 * var(--pad)) 0;border-bottom:1px solid #ddd}
 .cuenta .seg button{font-size:14px;color:var(--ink);font-weight:300;padding:12px 0;min-height:46px;border-bottom-width:2px}
-.cuenta .seg button[aria-selected=true]{font-weight:500;border-color:#00e9ad}
+.cuenta .seg button[aria-selected=true]{font-weight:500;border-color:transparent}
 .cuenta .list{padding:0}
 .cuenta .list .row{padding:20px 0;min-height:87px;align-items:flex-start;border:0}
 .cuenta .list .ico{width:32px;height:32px;margin-top:1px}
@@ -296,7 +296,6 @@ nav.tabs button[aria-current=page] svg{color:#00edac}
 @media(max-width:355px){.cuenta .pair>div{padding-left:9px}.cuenta .pair button{font-size:12px}.cuenta .list .row{font-size:14px}}
 
 .inicio #rT .wallet.new:not(:only-child){scroll-snap-align:end}
-.inicio .quick button,.cuenta .acts button{letter-spacing:.01em}
 .inicio .quick svg{width:41%;height:41%}
 .inicio .acc-head button,.inicio h2 button{font-weight:700}
 .inicio .acc .big{line-height:1.26}
@@ -304,8 +303,8 @@ nav.tabs button[aria-current=page] svg{color:#00edac}
 .cuenta .iban span{word-spacing:3px}
 .cuenta .list .row .t2{margin-top:7px}
 .cuenta .list .amt .t2{margin-top:8px}
-nav.tabs button{gap:0;padding:4px 0 2px}
-nav.tabs svg{width:25px;height:25px}
+nav.tabs button{gap:0;padding:3px 0 1px}
+nav.tabs svg{width:26px;height:26px}
 nav.tabs button:first-child svg{width:30px}
 .inicio .quick+h2{margin-bottom:5px}
 .inicio .acc small{display:block;line-height:1.5}
@@ -464,14 +463,63 @@ html:has(#sheet.open){overflow:hidden}
  .cuenta .seg{top:calc(39px + var(--safe-top))}
 }
 .inicio{--bg:#f5f5f5}
-.inicio nav.tabs{background:white}
-.inicio .acc .row{padding-block:calc(3.5 * var(--u))}
+.inicio nav.tabs{background:white;border-color:#dbdbdb;box-shadow:0 -4px 14px #0000000c}
+.inicio .acc .row .t1{font-weight:300;color:#111;letter-spacing:.005em}
+.inicio .acc .row .t2{color:#1b1b1b;margin-top:3px}
+.inicio .acc .row{line-height:1.28;padding-block:calc(3 * var(--u))}
+.inicio .acc .amt{padding-top:2px}
+.inicio .acc-head{margin-top:4px}
+.inicio .rail.accs .acc{padding-bottom:calc(12 * var(--u))}
+.inicio .rail.accs .acc-head .link{min-height:42px}
+.inicio .quick button,.cuenta .acts button{letter-spacing:.01em}
+.inicio .dots i{background:#888;width:6px;height:6px}
+.inicio .dots i.on{background:#191919}
+.inicio .quick svg{width:43%;height:43%;stroke-width:2}
+.inicio .quick button:first-child svg{width:45%;height:45%}
+.inicio .quick button:last-child svg{width:46%;height:46%}
+.inicio header svg{width:29px;height:29px}
+.inicio #bAv svg{stroke-linejoin:round;stroke-linecap:round}
+.inicio .railnav button svg{stroke-width:2}
+.inicio .rail.sm .hucha{border-radius:0 0 5px 5px;box-shadow:0 4px 9px #00000014}
+.inicio .rail.sm .add{border:0;background:#fff;box-shadow:var(--shadow)}
+.inicio .rail.sm .hucha b{line-height:1.42}
+.inicio .pig{margin-bottom:calc(12 * var(--u))}
+.inicio .pig svg{width:92%;height:94%;filter:drop-shadow(-2px 2px 2px #0002)}
+.inicio #rT .wallet:before{content:'';position:absolute;inset:calc(55 * var(--u)) 0 auto;height:5px;background:#d7d7d7;border-radius:4px;z-index:-1}
+.inicio #rT .wallet .pocket{border-radius:2px 2px 6px 6px}
+.inicio .wallet.new .pocket{padding-bottom:calc(19 * var(--u));gap:calc(8 * var(--u))}
+.inicio .wallet .pocket b{line-height:1.24}
+.inicio .promo b{font-weight:500;display:block;margin-bottom:3px}
+.inicio .promo .t2{color:var(--ink)}
+.inicio main>.btn,.inicio .wallet.new .btn,.cardPlan{border-color:#00a083;background:linear-gradient(24deg,#00e5c1,#00f29d)}
+.cuenta .acts svg{width:25px;height:25px}
+.cuenta .acts button:first-child svg{width:26px;height:26px}
+.cuenta .list .row .grow{padding-top:2px}
+.cuenta .list .row .amt{padding-top:1px}
+.cuenta .pair>div{justify-content:center;gap:3px;line-height:1.4}
+.cuenta .pair small{color:#747474}
+.cuenta .list .row .ico{margin-top:3px}
+.cuenta .list .row .ico svg,.inicio .acc .row .ico svg{width:93%;height:93%;stroke-width:2.4}
+.cuenta .list .row .ico.in svg{width:25px;height:25px}
+.cuenta .hero{padding-top:6px}
+.cuenta .hero .big{margin:1px 0 6px}
+.cuenta .seg button{border-color:transparent}
+.cuenta .seg:after{content:'';position:absolute;bottom:-1px;left:0;width:33.33333%;height:2px;background:linear-gradient(90deg,#00e8c1,#00f396);transform:translateX(var(--offset,0%))}
+.cuenta .seg:has([data-tab=gastos][aria-selected=true]){--offset:100%}
+.cuenta .seg:has([data-tab=ingresos][aria-selected=true]){--offset:200%}
+@media(prefers-reduced-motion:no-preference){
+ .cuenta .seg:after{transition:transform .23s cubic-bezier(.22,.7,.32,1)}
+}
+@media(max-width:355px){
+ .inicio .acc-head{font-size:11px}
+ .inicio .acc .row .t1{font-size:12px}
+}
 .inicio .rail.accs{align-items:stretch}
 .inicio .rail.accs .newAccount{display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center;gap:14px;font-weight:300;font-size:15px;line-height:1.55}
 .newAccount span{border:13px solid #f5f5f5;background:var(--green);border-radius:50%;width:56px;height:56px;font-size:24px;line-height:30px;font-weight:500}
 .newAccount .btn{font-size:14px;padding:5px 16px;min-height:32px;margin:0}
 .inicio .wallet .plastic,.producto .art{letter-spacing:-.04em;font-weight:700;font-size:clamp(20px,6.6vw,27px);line-height:1}
-.inicio .wallet .plastic small,.producto .art small{font-size:10px;letter-spacing:0;font-weight:500;align-self:flex-start;margin-top:7px}
+.inicio .wallet .plastic small,.producto .art small{font-size:clamp(9px,2.55vw,10px);letter-spacing:0;font-weight:600;align-self:flex-start;margin-top:7px}
 .producto .art small{margin-top:9px}
 .inicio .wallet.debit .plastic,.producto .art.debitArt{background:linear-gradient(90deg,transparent 60.5%,#ffffff66 61% 65%,transparent 65.5%),linear-gradient(103deg,#00f7d4,#00dcb9 40%,#347069 74%,#314746)}
 .inicio .wallet.new .plastic{overflow:visible}
@@ -505,8 +553,15 @@ html:has(#sheet.open){overflow:hidden}
 .trace.blank{pointer-events:auto;z-index:9;top:calc(44px + var(--safe-top));background:#fff}
 .trace.blank svg{margin-top:calc(-44px - var(--safe-top))}
 .trace svg{width:100px;height:100px;overflow:visible}
-.trace path{stroke-dasharray:94 406;animation:draw 1.24s linear infinite}
-@keyframes draw{from{stroke-dashoffset:95}to{stroke-dashoffset:-405}}
+.trace path{animation:draw 1.2s linear infinite}
+@keyframes draw{
+ 0%{stroke-dasharray:1 400;stroke-dashoffset:0}
+ 28%{stroke-dasharray:106 400;stroke-dashoffset:0}
+ 50%{stroke-dasharray:150 400;stroke-dashoffset:-46}
+ 69%{stroke-dasharray:142 400;stroke-dashoffset:-131}
+ 87%{stroke-dasharray:91 400;stroke-dashoffset:-227}
+ 100%{stroke-dasharray:1 400;stroke-dashoffset:-319}
+}
 .bones{position:absolute;inset:0;background:#fff;z-index:1;pointer-events:none;overflow:hidden;padding-top:12px}
 .bones b,.bones i,.bones span{display:block;background:#e4e7ea;border-radius:8px}
 .bones b{height:23px;width:65%;margin-bottom:34px}
@@ -536,9 +591,9 @@ html:has(#sheet.open){overflow:hidden}
 <dialog id="leave"><b>¿Seguro que quieres salir?</b><p>Si lo haces, se perderán todos los cambios y tendrás que volver a empezar.</p><form method="dialog"><button class="ib x" aria-label="Cerrar">×</button><button class="link">No, volver</button><button class="link" value="exit">Sí, salir</button></form></dialog>
 <main id="view"><p class="empty">Cargando tus cuentas…</p></main>
 <nav class="tabs" aria-label="Secciones">
-  <button data-go="inicio"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>Inicio</button>
-  <button data-act="disfruta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 7 8 0Z" fill="currentColor"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/></svg>Disfruta</button>
-  <button data-op="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 8h18l-5-5M21 16H3l5 5"/></svg>Operar</button>
+  <button data-go="inicio"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2.8q1-1 2 0L22 11q1.6 1.7-.7 1.7H20V20q0 1.5-1.6 1.5H14v-7h-4v7H5.6Q4 21.5 4 20v-7.3H2.7Q.4 12.7 2 11Z"/></svg>Inicio</button>
+  <button data-act="disfruta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8.7 14a.7.7 0 0 0-.7.9c1 4.1 7 4.1 8 0a.7.7 0 0 0-.7-.9Z" stroke-width="1.25"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/></svg>Disfruta</button>
+  <button data-op="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 7h20L16 2M22.5 17h-20L8 22"/></svg>Operar</button>
   <button data-act="contratar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg>Contratar</button>
 </nav>
 <div id="scrim"></div>
@@ -549,22 +604,47 @@ html:has(#sheet.open){overflow:hidden}
 <script>
 {
 const IC={
- out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>',
- in:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>',
+ out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18.8 12H4.4m7-7-7 7 7 7"/></svg>',
+ in:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5.2 12h14.4m-7-7 7 7-7 7"/></svg>',
  tr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg>',
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
- cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4m8-4v4"/></svg>',
- plug:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3v5m6-5v5M6 8h12v3a6 6 0 0 1-12 0zm6 9v4"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.8" y="4.3" width="16.4" height="16" rx="3"/><path d="M4 9h16M6.5 3v1m11-1v1" stroke-linecap="round"/></svg>',
+ plug:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.3 2.6v5m7.4-5v5M4.6 7.6h14.8M6.4 8v4.1c0 7.3 11.2 7.3 11.2 0V8M12 18v3.4"/></svg>',
  pig:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M19 10.5c0-3-3.1-5-7-5S4.5 7.5 4.5 10.5c0 1.8.9 3.3 2.5 4.3V18h2.5v-2h4v2H16v-3.2c.9-.6 1.6-1.3 2-2.3h1.5v-2zM10 5.5a2 2 0 1 1 4 0"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg>',
  srch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>',
- back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15.4 4.5-7.5 7.5 7.5 7.5"/></svg>',
  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
- hucha:'<svg viewBox="4 3 56 60"><defs><radialGradient id="hbody" cx="40%" cy="30%" r="78%"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#f3f3f3"/><stop offset="1" stop-color="#cfcfcf"/></radialGradient><linearGradient id="hcoin" x1="0" x2="1"><stop offset="0" stop-color="#6ff3c8"/><stop offset=".6" stop-color="#00f694"/><stop offset="1" stop-color="#14b07f"/></linearGradient></defs><ellipse cx="33" cy="16" rx="6.4" ry="9.2" fill="#0f9d70"/><ellipse cx="32" cy="16" rx="6.4" ry="9.2" fill="url(#hcoin)"/><ellipse cx="32" cy="16" rx="3.6" ry="6.8" fill="#ddd" stroke="#00e8a4" stroke-width="1.4"/><path d="M16 36Q10 19 29 30Z" fill="#00ef9c"/><path d="M48 36Q54 19 35 30Z" fill="#1fc994"/><ellipse cx="32" cy="60.5" rx="16" ry="2" fill="#00000022"/><rect x="20" y="51" width="7" height="9" rx="3" fill="#e2e2e2"/><rect x="37" y="51" width="7" height="9" rx="3" fill="#e2e2e2"/><ellipse cx="32" cy="43" rx="15" ry="15" fill="url(#hbody)" stroke="#d4d4d4" stroke-width=".7"/><rect x="28.5" y="28.6" width="11" height="2.2" rx="1.1" fill="#8f8f8f"/><circle cx="29.5" cy="37" r=".95" fill="#262626"/><circle cx="34.5" cy="37" r=".95" fill="#262626"/><ellipse cx="32" cy="46" rx="6.8" ry="5" fill="#f7f7f7" stroke="#eee" stroke-width=".9"/><ellipse cx="29.5" cy="46" rx="1.2" ry="1.7" fill="#ddd"/><ellipse cx="34.5" cy="46" rx="1.2" ry="1.7" fill="#ddd"/></svg>',
  send:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="4" r="1.7"/><circle cx="18" cy="20" r="1.7"/><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M12 5 9.5 8M16 7 8 17M14.5 16 12 19"/></svg>',
- case:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M8.5 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v2M3 12.5h18"/></svg>',
- pie:'<svg viewBox="0 0 46 46"><path fill="#eee" d="M22 23 6 32A19 19 0 0 1 20 4Z"/><path fill="#e6e6e6" d="M23 24 39 33A19 19 0 0 1 7 33Z"/><path fill="#00e8ab" d="M23 3A19 19 0 0 1 40 31L24 22Z"/></svg>'
+ case:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.1" y="8.5" width="19.8" height="12" rx="2.2"/><path d="M6.6 8.5V5.7q0-2.1 2.1-2.1h6.6q2.1 0 2.1 2.1v2.8"/></svg>',
+ hucha:`<svg viewBox="0 0 64 64" aria-hidden="true">
+   <defs>
+    <radialGradient id="hbody" cx=".28" cy=".29" r=".76">
+      <stop stop-color="#fff"/><stop offset=".54" stop-color="#f8f8f8"/><stop offset=".84" stop-color="#ddd"/><stop offset="1" stop-color="#b9b9b9"/>
+    </radialGradient>
+    <linearGradient id="hcoin" x2="1" y2=".5"><stop stop-color="#00f5ad"/><stop offset=".6" stop-color="#00e99e"/><stop offset="1" stop-color="#00b887"/></linearGradient>
+    <linearGradient id="hleg" x2="1" y2=".25"><stop stop-color="#ccc"/><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="#c5c5c5"/></linearGradient>
+   </defs>
+   <ellipse cx="32" cy="59" rx="14" ry="1.5" fill="#222" opacity=".14"/>
+   <ellipse cx="32" cy="14" rx="6.5" ry="9.7" fill="url(#hcoin)"/>
+   <ellipse cx="33.6" cy="14" rx="4.3" ry="8" fill="url(#hleg)" stroke="#00dfa3" stroke-width="1.35"/>
+   <path fill="url(#hleg)" d="M24 50l-2 8q1 4 5 1l2-7m6 0 2 7q5 3 5-1l-2-8"/>
+   <ellipse cx="32" cy="43" rx="15.3" ry="14.8" fill="url(#hbody)"/>
+   <path d="M20 38q-1-12 8-7l2 2q-6 0-9 5zm24 0q1-12-8-7l-2 2q6 0 9 5z" fill="url(#hcoin)"/>
+   <circle cx="29.5" cy="38.5" r=".83" fill="#222"/><circle cx="34.5" cy="38.5" r=".83" fill="#222"/>
+   <ellipse cx="32" cy="46" rx="6.1" ry="5.6" fill="url(#hleg)"/>
+   <ellipse cx="30.6" cy="45.6" rx="5.1" ry="5.3" fill="#f9f9f9"/>
+   <path d="M29 44.6v1.5m3-1.5v1.5" stroke="#e9e9e9" stroke-width="1.5" stroke-linecap="round"/>
+   <path d="M44 38q1.5 2 1.4 4" stroke="white" opacity=".75" stroke-width="1" fill="none"/>
+  </svg>`,
+ pie:`<svg viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M23 25 7 35A19 19 0 0 1 22 6Z" fill="#c6c6c6"/>
+    <path d="M22 24 6 34A19 19 0 0 1 21 5Z" fill="#f4f4f4"/>
+    <path d="M23 25 40 33A19 19 0 0 1 7 34Z" fill="#e9eaeb"/>
+    <path d="M24 5A19 19 0 0 1 42 32L24 23Z" fill="#00b784"/>
+    <path d="M24 3A19 19 0 0 1 42 31L25 22Z" fill="#00e9af"/>
+  </svg>`
 };
 const CATS_G=['Supermercado','Restaurantes','Recibos','Hogar','Transporte','Compras','Ocio','Salud','Educación','Bizum enviado','Otros gastos'];
 const CATS_I=['Nómina','Bizum recibido','Devoluciones','Otros ingresos'];
@@ -756,7 +836,7 @@ function vInicio(){
   </div>
   <h2>Mis tarjetas <button data-go="productos">Mostrar todo</button></h2>
   ${rail('rT',S.tarjetas.map(tCard).join('')+nuevaTarjeta,'',S.tarjetas.length+1)}
-  <button class="promo" data-act="plazos">${IC.pie}<span><b style="font-weight:500">Paga a plazos tus compras</b><br><span class="t2">Tú eliges cómo pagarlas.</span></span></button>
+  <button class="promo" data-act="plazos">${IC.pie}<span><b style="font-weight:500">Paga a plazos tus compras</b><span class="t2">Tú eliges cómo pagarlas.</span></span></button>
   <h2>Mis huchas <button data-go="huchas">Mostrar todo</button></h2>
   ${rail('rH',S.huchas.map(hCard).join('')+`<button class="card add" data-act="hucha">+ Nueva hucha</button>`,'sm',S.huchas.length+1)}
   <button class="btn" data-go="productos">Consultar todos mis productos</button>`;
@@ -764,10 +844,6 @@ function vInicio(){
 const ibanActual=()=>/^[A-Z]{2}[0-9]{22}$/.test(S.cfg.iban||'')?S.cfg.iban.match(/.{4}/g).join(' '):'ES•• •••• •••• •••• •••• 0000';
 function vCuenta(){
   const pendiente=Number(S.cfg.pendiente)||0;
-  let rows=[...withBalance()].reverse();
-  if(tab==='gastos')rows=rows.filter(m=>m.importe<0);
-  if(tab==='ingresos')rows=rows.filter(m=>m.importe>0);
-  if(query){const q=query.toLowerCase();rows=rows.filter(m=>(m.concepto+' '+(m.cat||'')+' '+(m.nota||'')).toLowerCase().includes(q))}
   return `<div class="sub"><h3>Cuentas</h3></div>
   <div class="hero"><div>${esc(S.cfg.cuenta)}</div><div class="big">${eur(saldo())}</div>
     <div class="iban"><span>IBAN:&nbsp; ${ibanActual()}</span><button data-act="iban" aria-label="Copiar IBAN"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4" fill="none"><rect x="2" y="4" width="15" height="19" rx="3"/><path d="M8 4q0-3 3-3h8q3 0 3 3v13q0 3-3 3"/></svg></button></div>
@@ -784,7 +860,14 @@ function vCuenta(){
   </div>
   <input class="search" id="q" type="search" placeholder="Buscar por concepto, categoría o nota" value="${esc(query)}" ${query?'':'hidden'}>
   <div class="seg" role="tablist">${[['todo','Todo'],['gastos','Gastos'],['ingresos','Ingresos']].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</div>
-  <div class="list">${rows.length?rows.map(m=>movRow(m,true)).join(''):'<p class="empty">No hay movimientos.</p>'}</div>`;
+  ${accountList()}`;
+}
+function accountList(){
+  let rows=[...withBalance()].reverse();
+  if(tab==='gastos')rows=rows.filter(m=>m.importe<0);
+  if(tab==='ingresos')rows=rows.filter(m=>m.importe>0);
+  if(query){const q=query.toLowerCase();rows=rows.filter(m=>(m.concepto+' '+(m.cat||'')+' '+(m.nota||'')).toLowerCase().includes(q))}
+  return `<div class="list">${rows.length?rows.map(m=>movRow(m,true)).join(''):'<p class="empty">No hay movimientos.</p>'}</div>`;
 }
 function vHuchas(){
   const tot=S.huchas.reduce((s,h)=>s+saldoHucha(h),0);
@@ -1009,7 +1092,7 @@ function reveal(cover,ms,placeholder=false){
   const layer=document.createElement('div');
   layer.className='trace'+(cover?' blank':'');
   layer.setAttribute('aria-hidden','true');
-  layer.innerHTML=`<svg viewBox="0 0 100 100"><path d="M8 82V42a42 42 0 1 1 42 42H8a16 16 0 1 0 16 16V84H70" pathLength="500" fill="none" stroke="#00e6bd" stroke-width="6.5" stroke-linecap="round"/></svg>`;
+  layer.innerHTML=`<svg viewBox="0 0 100 100"><path d="M25 75v16a16 16 0 1 1-16-16h42a42 42 0 1 0-42-42v42" pathLength="320" fill="none" stroke="#00e6bd" stroke-width="6.5" stroke-linecap="round"/></svg>`;
   document.body.append(layer);
   if(cover)layer.animate([{transform:'translateY('+innerHeight+'px)'},{transform:'translateY(0)'}],200);
   const bones=document.createElement('div');
@@ -1020,7 +1103,7 @@ function reveal(cover,ms,placeholder=false){
   }
   const fade=(el)=>{if(el.isConnected)el.animate([{opacity:1},{opacity:0}],{duration:100,fill:'forwards'}).onfinish=()=>el.remove()};
   const a=setTimeout(()=>fade(layer),ms-100);
-  const b=setTimeout(()=>fade(bones),ms+650);
+  const b=setTimeout(()=>fade(bones),ms+450);
   stopReveal=()=>{clearTimeout(a);clearTimeout(b);layer.remove();bones.remove()};
 }
 function go(v,y=0){
@@ -1036,7 +1119,7 @@ function go(v,y=0){
   if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
   window.scrollTo(0,0);render();window.scrollTo(0,y);updateHeader();
   if(!old)return;
-  if(!down&&v==='tarjeta')reveal(false,700,true);
+  if(!down&&v==='tarjeta')reveal(false,880,true);
   if(!down&&v==='hucha')reveal(true,1500);
   if(!down&&v==='cuenta')reveal(true,890);
   if(before==='traspasar'&&v==='hucha')reveal(false,850);
@@ -1306,7 +1389,7 @@ function sheetAvisos(){
   openSheet(head('Avisos'));
 }
 function sheetAyuda(){
-  openSheet(`${head('Ayuda · Bolsillo v19')}<div style="font-size:15px">
+  openSheet(`${head('Ayuda · Bolsillo v20')}<div style="font-size:15px">
    <p><b>Empezar:</b> en Perfil (arriba a la derecha) pon el nombre de tu cuenta y el saldo que tenía antes del primer movimiento que vayas a apuntar.</p>
    <p><b>Apuntar:</b> botón Añadir movimiento o Operar (abajo). Toca un movimiento para verlo, editarlo o borrarlo.</p>
    <p><b>Importar el extracto:</b> descarga los movimientos del banco en CSV y elige Operar → Importar extracto. Los que ya tenías no se repiten.</p>
@@ -1535,7 +1618,20 @@ document.addEventListener('click',e=>{
   if(d.go){closeSheet(true);if(d.go==='cuenta'){tab='todo';query=''}return go(d.go,b.id==='backAccount'?accountY:0)}
   if(d.op)return sheetOperar();
   if(d.rail)return railGo(document.getElementById(d.rail),Number(d.d));
-  if(d.tab){if(tab===d.tab)return;tab=d.tab;render();return reveal(false,420)}
+  if(d.tab){
+    if(tab===d.tab)return;
+    const bar=b.closest('.seg'),oldList=$('.list');
+    tab=d.tab;
+    for(const choice of bar.querySelectorAll('[data-tab]'))choice.setAttribute('aria-selected',String(choice===b));
+    const list=document.createElement('div');
+    list.innerHTML=accountList();
+    const pinned=bar.getBoundingClientRect().top<=topBar.getBoundingClientRect().bottom+1;
+    const y=scrollY;
+    oldList.replaceWith(list.firstElementChild);
+    if(pinned)window.scrollTo(0,Math.min(y,$('.list').getBoundingClientRect().top+scrollY-topBar.getBoundingClientRect().bottom-bar.offsetHeight));
+    reveal(false,650);
+    return;
+  }
   if(d.m){month=shiftMonth(month,Number(d.m));return render()}
   if(d.mov)return sheetMov(S.movs.find(x=>x.id===d.mov));
   if(d.edit){const m=S.movs.find(x=>x.id===d.edit);return m.hucha?sheetTr(m):sheetMov({...m,_edit:true})}
