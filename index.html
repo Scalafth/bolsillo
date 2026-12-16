@@ -579,6 +579,13 @@ html:has(#sheet.open){overflow:hidden}
  .bones{animation:pulse .65s ease-in-out alternate infinite}
  @keyframes pulse{from{filter:brightness(.99)}to{filter:brightness(1.03)}}
 }
+header h1.named,.plastic .faceTitle,.art .faceTitle,.faceTitle+small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.faceTitle{max-width:57%}
+.faceTitle+small{max-width:34%}
+#fNames fieldset{margin:18px 0 0;padding:0;border:0;min-width:0}
+#fNames legend{font-weight:500;overflow-wrap:anywhere;max-width:100%;padding:0}
+#fNames label{margin-top:8px}
+#fNames .link{display:block;margin:12px auto 0;min-height:44px}
 </style>
 </head>
 <body>
@@ -805,11 +812,28 @@ function railGo(r,d){
   if(left!==undefined)r.scrollTo({left,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 window.addEventListener('resize',()=>document.querySelectorAll('.rail').forEach(syncRail));
+// Solo presentación. La clave de cada tarjeta se conserva al editar su nombre.
+const namesKey='bolsillo-personalizacion-v1';
+function readNames(){
+  try{
+    const data=JSON.parse(localStorage.getItem(namesKey));
+    if(typeof data?.title==='string'&&Array.isArray(data.cards))return data;
+  }catch{}
+  return {title:'',cards:[]};
+}
+let names=readNames();
+const faceFor=t=>names.cards.find(c=>c?.id===t.id);
+const faceType=t=>Number(t.limite)>0?'Crédito':'Débito';
+function cardFace(t){
+  const c=faceFor(t);
+  if(!c)return `Bolsillo <small>${faceType(t)}</small>`;
+  return `<span class="faceTitle">${esc(c.large||'Bolsillo')}</span><small>${esc(c.small||faceType(t))}</small>`;
+}
 function tCard(t){
   const gasto=gastoTarjeta(t), limite=Number(t.limite)||0;
   const texto=limite?'Utilizados de '+eur(limite).replace('€',' €'):'Compras en '+MES[new Date().getMonth()];
   return `<button class="wallet ${limite?'credit':'debit'}" data-tar="${esc(t.id)}">
-    <span class="plastic">Bolsillo <small>${limite?'Crédito':'Débito'}</small></span>
+    <span class="plastic">${cardFace(t)}</span>
     <span class="pocket"><strong>${esc(t.nombre)}</strong><b>${limite?eur(gasto):eur(gasto).replace(/^(\d)\.(\d{3},)/,'$1$2')}</b><span class="t2">${texto}</span>
     ${limite?`<span class="bar"><i style="width:${Math.min(100,gasto/limite*100)}%"></i></span>`:''}</span>
   </button>`;
@@ -963,7 +987,7 @@ function vTarjeta(){
  <button class="card" data-product="cats"><span class="catsIcon"><i style="--w:79%;--c:#ffcc74"></i><i style="--w:61%;--c:#fc77f4"></i><i style="--w:55%;--c:#74bf00"></i></span><span class="bottom">Ver categorías</span></button>`;
  return `<h2 class="product-name">Contrato ${esc(t.nombre)}</h2>
  <button class="trip" data-product="travel">Ahorro en viajes ${t.viajes===false?'desactivado':'activado'}${IC.back}</button>
- <div class="art ${credit?'':'debitArt'}">Bolsillo <small>${credit?'Crédito':'Débito'}</small></div>
+ <div class="art ${credit?'':'debitArt'}">${cardFace(t)}</div>
  <div class="acts">${action('cards','card','Mis tarjetas')}${action('lock','lock',t.bloqueada?'Desbloquear<br>tarjeta':'Bloquear<br>tarjeta')}${action('refund','receipt','Solicitar<br>devolución')}${action('edit','more','Más<br>opciones')}</div>
  ${offer}<div class="totals">${stats}</div>
  <section class="cardHistory"><h3 class="latest">Últimos movimientos<button aria-label="Actualizar movimientos" data-product="update">${pict.refresh}</button></h3>${list||'<p class="empty">Sin movimientos</p>'}</section>`;
@@ -1046,6 +1070,7 @@ function render(){
   document.body.classList.toggle('cuenta',view==='cuenta'||product);
   document.body.classList.toggle('producto',product);
   document.body.classList.toggle('flujo',view==='traspasar');
+  updateHeader();
   $('#view').innerHTML=VIEWS[view]();
   document.querySelectorAll('nav.tabs [data-go]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===view||(view==='cuenta'||view==='productos')&&b.dataset.go==='inicio'));
   document.querySelectorAll('nav.tabs [aria-current]').forEach(b=>b.setAttribute('aria-current','page'));
@@ -1057,7 +1082,8 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const topBar=document.querySelector('header');
 function updateHeader(){
   document.body.classList.toggle('scrolled',scrollY>2);
-  const title=topBar.querySelector('h1'),label=view==='cuenta'&&scrollY>54?'Cuentas':'Bolsillo';
+  const title=topBar.querySelector('h1'),label=view==='cuenta'&&scrollY>54?'Cuentas':(names.title||'Bolsillo');
+  title.classList.toggle('named',!!names.title);
   if(title.textContent!==label)title.textContent=label;
 }
 window.addEventListener('scroll',updateHeader,{passive:true});
@@ -1283,9 +1309,40 @@ function sheetTarjeta(t){
     ${t?`<button type="button" class="btn dan" data-deltar="${esc(t.id)}">Borrar tarjeta</button>`:''}
    </form>`);
 }
+function sheetNames(){
+  const fields=S.tarjetas.map((t,i)=>{
+    const c=faceFor(t);
+    return `<fieldset data-id="${esc(t.id)}"><legend>${esc(t.nombre)}</legend>
+      <label>Texto grande<input name="large${i}" maxlength="24" placeholder="Bolsillo" value="${esc(c?.large)}"></label>
+      <label>Texto pequeño a la derecha<input name="small${i}" maxlength="20" placeholder="${faceType(t)}" value="${esc(c?.small)}"></label>
+    </fieldset>`;
+  }).join('');
+  openSheet(`${head('Personalización')}<form id="fNames" autocomplete="off">
+    <label>Cabecera de la aplicación<input name="heading" maxlength="30" placeholder="Bolsillo" value="${esc(names.title)}"></label>
+    ${fields}
+    <p class="note">Deja un campo vacío para usar el texto original. Los cambios se guardan en este dispositivo.</p>
+    <div class="actsrow"><button class="btn" type="submit">Guardar</button></div>
+    <button class="link" type="button" data-act="resetNames">Restablecer textos originales</button>
+  </form>`);
+}
+function saveNames(f){
+  const fields=Array.from(f.querySelectorAll('fieldset'));
+  const current=new Set(fields.map(field=>field.dataset.id));
+  const cards=names.cards.filter(c=>c&&!current.has(c.id));
+  fields.forEach((field,i)=>{
+    const large=f.elements['large'+i].value.trim(),small=f.elements['small'+i].value.trim();
+    if(large||small)cards.push({id:field.dataset.id,large,small});
+  });
+  const next={title:f.elements.heading.value.trim(),cards};
+  try{localStorage.setItem(namesKey,JSON.stringify(next))}
+  catch{return toast('No se han podido guardar los textos.')}
+  names=next;
+  closeSheet();render();toast('Personalización guardada.');
+}
 function sheetAjustes(){
-  if(simulando)return openSheet(`${head('Simulación')}<p>Los cambios se guardan en una copia de tu cuenta.</p><button class=btn data-act=simular>Añadir movimiento</button><button class=btn data-act=salirSim>Salir de la simulación</button>`);
-  openSheet(`${head('Mi perfil')}
+  const customize='<button class="row" data-act="customize"><span class="grow t1">Personalización</span><span aria-hidden="true">›</span></button>';
+  if(simulando)return openSheet(`${head('Simulación')}${customize}<p>Los cambios se guardan en una copia de tu cuenta.</p><button class=btn data-act=simular>Añadir movimiento</button><button class=btn data-act=salirSim>Salir de la simulación</button>`);
+  openSheet(`${head('Mi perfil')}${customize}
    ${local&&localStorage.getItem(PRIVATE)?`<button class="link" data-act="cambiar">${LKEY===PRIVATE?'Volver a la cuenta anterior':'Abrir mi extracto privado'}</button>`:''}
    <form id="fCfg">
     <label>Nombre de la cuenta<input name="nom" required maxlength="40" value="${esc(S.cfg.cuenta)}"></label>
@@ -1389,7 +1446,7 @@ function sheetAvisos(){
   openSheet(head('Avisos'));
 }
 function sheetAyuda(){
-  openSheet(`${head('Ayuda · Bolsillo v20')}<div style="font-size:15px">
+  openSheet(`${head('Ayuda · Bolsillo v21')}<div style="font-size:15px">
    <p><b>Empezar:</b> en Perfil (arriba a la derecha) pon el nombre de tu cuenta y el saldo que tenía antes del primer movimiento que vayas a apuntar.</p>
    <p><b>Apuntar:</b> botón Añadir movimiento o Operar (abajo). Toca un movimiento para verlo, editarlo o borrarlo.</p>
    <p><b>Importar el extracto:</b> descarga los movimientos del banco en CSV y elige Operar → Importar extracto. Los que ya tenías no se repiten.</p>
@@ -1660,6 +1717,11 @@ document.addEventListener('click',e=>{
   }
   if(d.plan){const m=S.movs.find(x=>x.id===d.plan);if(m){sheetPlazos();$('#precio').value=String(-m.importe).replace('.',',');$('#precio').oninput()}return}
   const a=d.act;if(!a)return;
+  if(a==='customize')return sheetNames();
+  if(a==='resetNames'){
+    for(const input of b.form.querySelectorAll('input'))input.value='';
+    return;
+  }
   if(a==='saveHistory')return saveHistory();
   if(a==='simular'&&local)return sheetSimular();
   if(a==='salirSim'&&simulando)return openSheet(`${head('Salir de la simulación')}<p>Se descartarán los cambios de esta simulación y volverás a tu cuenta original.</p><button class="btn" data-act="finSim">Descartar y volver</button><button class="btn alt" data-close>Seguir simulando</button>`);
@@ -1723,6 +1785,7 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value
 document.addEventListener('submit',e=>{
   if(e.target.method==='dialog')return;
   e.preventDefault();const f=e.target,v=n=>f.elements[n]?.value.trim();
+  if(f.id==='fNames')return saveNames(f);
   if(f.id==='transfer')return transferSubmit(f);
   if(f.id==='fPendiente'){
     const pendiente=Math.round(num(v('total'))*100);
