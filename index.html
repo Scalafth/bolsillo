@@ -346,6 +346,21 @@ nav.tabs button:first-child svg{width:30px}
 .receipt .tools [data-more] svg{width:20px}
 .cuenta .list .row .t1,.cuenta .list .amt b{font-size:clamp(14px,4.08vw,16px)}
 @media(max-width:355px){.with-plan .row .grow{padding-right:42px}.receipt .notice{font-size:14px}}
+#simBar:not([hidden]){display:flex;justify-content:space-between;align-items:center;grid-column:1/-1;background:#c9faed;color:#153a30;padding:0 12px;border-radius:8px;font-size:14px;font-weight:600}
+#simBar button{min-height:42px}
+#simBar button:last-child{text-decoration:underline}
+#fSim .tog button{font-size:14px;padding:10px 3px}
+#fSim .hero{margin-top:16px;background:#d2f9ef;padding:14px}
+#fSim .hero div{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}
+#fSim .hero strong{font-size:20px;overflow-wrap:anywhere}
+#fSim .hero div+div{margin-top:7px;border-top:1px solid #0002;padding-top:7px}
+#fSim .negative{color:#ac1537}
+#fSim .btn{width:100%;margin-top:14px}
+#fSim .btn:disabled{opacity:.5}
+#fSim p{font-size:14px;color:#444;margin:8px 0 14px}
+#fSim .tog{margin:0;grid-template-columns:1fr 1fr 1.5fr}#fSim .tog button{font-size:clamp(12px,3.55vw,14px);min-height:44px}
+#fSim input{background:#f6f6f6}
+#sheet:has(#fSim){max-height:90dvh}
 </style>
 </head>
 <body>
@@ -353,6 +368,7 @@ nav.tabs button:first-child svg{width:30px}
   <div><button class="ib" id="backAccount" data-go="inicio" aria-label="Volver a Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 5 9 12l7 7"/></svg></button><button class="ib" id="bHelp" aria-label="Ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.2-2.6 4"/><circle cx="12" cy="17.3" r=".9" fill="currentColor" stroke="none"/></svg></button></div>
   <h1>Bolsillo</h1>
   <div class="hr"><button class="ib" id="bAv" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="m3 6 9 7 9-7"/></svg><i class="dot" id="avDot" hidden></i></button><button class="ib" id="bSet" aria-label="Perfil y ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.5" r="3.2"/><path d="M5.8 18.6c1.4-2.3 3.6-3.4 6.2-3.4s4.8 1.1 6.2 3.4"/></svg></button></div>
+<div id="simBar" hidden><button data-act="simular">Simulación · Añadir</button><button data-act="salirSim">Salir</button></div>
 </header>
 <main id="view"><p class="empty">Cargando tus cuentas…</p></main>
 <nav class="tabs" aria-label="Secciones">
@@ -408,14 +424,24 @@ let tab='todo',query='',month=today().slice(0,7);
 
 // ---------- Persistencia ----------
 const BASE='bolsillo-v1', PRIVATE='bolsillo-extracto-v1', ACTIVE='bolsillo-activo';
-let LKEY=BASE;
+let LKEY=BASE,simulando=false;
+const simKey=()=>LKEY+'-simulacion';
+function leerSimulacion(){
+  const data=localStorage.getItem(simKey());
+  if(!data)return;
+  Object.assign(S,JSON.parse(data));
+  simulando=true;
+}
 function cambiarCuenta(key){
   localStorage.setItem(ACTIVE,key);
   location.replace(location.pathname+location.search+'#inicio');
   location.reload();
 }
-function loadLocal(){try{if(localStorage.getItem(ACTIVE)===PRIVATE&&localStorage.getItem(PRIVATE))LKEY=PRIVATE;const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(d)Object.assign(S,d)}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}
+function loadLocal(){try{if(localStorage.getItem(ACTIVE)===PRIVATE&&localStorage.getItem(PRIVATE))LKEY=PRIVATE;const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(d)Object.assign(S,d);leerSimulacion()}catch(e){}}
+function saveLocal(){
+  try{localStorage.setItem(simulando?simKey():LKEY,JSON.stringify(S))}
+  catch(e){toast('No se pudo guardar en el dispositivo.')}
+}
 const coll=n=>store.doc(base).collection(n);
 async function put(n,item){
   const list=S[n],i=list.findIndex(x=>x.id===item.id);
@@ -609,6 +635,7 @@ let view='inicio';
 function render(){
   if(!Object.values(ready).every(Boolean))return;
   const sy=window.scrollY,a=document.activeElement?.id;
+  $('#simBar').hidden=!simulando;
   document.body.classList.toggle('inicio',view==='inicio');
   document.body.classList.toggle('cuenta',view==='cuenta');
   $('#view').innerHTML=VIEWS[view]();
@@ -703,6 +730,7 @@ function sheetTarjeta(t){
    </form>`);
 }
 function sheetAjustes(){
+  if(simulando)return openSheet(`${head('Simulación')}<p>Los cambios se guardan en una copia de tu cuenta.</p><button class=btn data-act=simular>Añadir movimiento</button><button class=btn data-act=salirSim>Salir de la simulación</button>`);
   openSheet(`${head('Mi perfil')}
    ${local&&localStorage.getItem(PRIVATE)?`<button class="link" data-act="cambiar">${LKEY===PRIVATE?'Volver a la cuenta anterior':'Abrir mi extracto privado'}</button>`:''}
    <form id="fCfg">
@@ -715,12 +743,74 @@ function sheetAjustes(){
    <div class="actsrow"><button class="btn alt" data-act="backup">Hacer copia</button><button class="btn alt" data-act="restore">Restaurar copia</button></div>`:''}
    <p class="note">${S.movs.length} movimientos · ${S.huchas.length} huchas · ${S.tarjetas.length} tarjetas</p>`);
 }
+// La primera operación crea una copia independiente de la cuenta activa.
+function sheetSimular(){
+  const saldoBase=centimos(saldo()),cargos=centimos(S.cfg.pendiente);
+  openSheet(`${head('Simular movimientos')}
+    <form id="fSim">
+      <p>Prueba varios movimientos en una copia de tu cuenta. Tu extracto se mantiene intacto.</p>
+      <div class="tog">
+        <button type="button" aria-pressed="true" data-sim="gasto">Gasto</button>
+        <button type="button" aria-pressed="false" data-sim="ingreso">Ingreso</button>
+        <button type="button" aria-pressed="false" data-sim="bizum">Bizum recibido</button>
+      </div>
+      <label>Importe (€)<input name="cantidad" inputmode="decimal" autocomplete="off" placeholder="0,00" required></label>
+      <label>Concepto (opcional)<input name="concepto" maxlength="80" placeholder="Ej. Cena"></label>
+      <section class="hero" aria-live="polite">
+        <div>Saldo actual <b>${eur(saldoBase/100)}</b></div>
+        <div>Te quedarían <strong id="simSaldo"></strong></div>
+        <div>Tras cargos pendientes <b id="simLibre"></b></div>
+      </section>
+      <button class="btn" type="submit" disabled>Añadir a la simulación</button>
+    </form>`);
+  const form=$('#fSim'),input=form.elements.cantidad,con=form.elements.concepto;
+  let tipo='gasto';
+  function actualizar(){
+    const raw=input.value.trim().replace(/\s*€$/,'');
+    const valor=/^\d+(?:[.,]\d{1,2})?$/.test(raw)?centimos(num(raw)):0;
+    const valido=Number.isSafeInteger(valor)&&valor>0&&valor<=99999999999;
+    const importe=valido?(tipo==='gasto'?-valor:valor):0;
+    for(const [id,n] of [['#simSaldo',saldoBase+importe],['#simLibre',saldoBase+importe-cargos]]){
+      const el=$(id);el.textContent=eur(n/100);el.classList.toggle('negative',n<0);
+    }
+    form.querySelector('[type=submit]').disabled=!valido;
+    return importe;
+  }
+  input.oninput=actualizar;
+  form.querySelectorAll('[data-sim]').forEach(btn=>btn.onclick=()=>{
+    tipo=btn.dataset.sim;
+    form.querySelectorAll('[data-sim]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    con.placeholder=tipo==='bizum'?'Ej. Ana':tipo==='ingreso'?'Ej. Nómina':'Ej. Cena';
+    actualizar();
+  });
+  form.onsubmit=e=>{
+    e.preventDefault();e.stopPropagation();
+    const importe=actualizar();if(!importe)return;
+    const texto=con.value.trim();
+    const concepto=tipo==='bizum'?'Bizum recibido'+(texto?' · '+texto:''):texto||(importe<0?'Gasto':'Ingreso');
+    const cat=tipo==='bizum'?'Bizum recibido':importe<0?'Otros gastos':'Otros ingresos';
+    const movimiento={id:uid(),fecha:today(),ts:Date.now(),concepto,importe:importe/100,cat,tarjeta:'',nota:''};
+    const copia={...S,movs:[...S.movs,movimiento]};
+    try{localStorage.setItem(simKey(),JSON.stringify(copia))}
+    catch{return toast('No se pudo guardar la simulación. Comprueba el espacio disponible.')}
+    simulando=true;Object.assign(S,copia);railPos.rC=0;tab='todo';query='';
+    closeSheet();go('inicio');
+  };
+  actualizar();
+}
+function salirSim(){
+  if(!simulando)return;
+  localStorage.removeItem(simKey());
+  location.replace(location.pathname+location.search+'#inicio');
+  location.reload();
+}
 function sheetOperar(){
   openSheet(`${head('Operar')}<div class="oplist">
+   ${local?`<button class="row" data-act="simular"><span class="ico in">${IC.plus}</span><span class="grow"><span class="t1">Simular movimientos</span><span class="t2">Gastos, ingresos y Bizum recibidos</span></span></button>`:''}
    <button class="row" data-act="gasto"><span class="ico">${IC.out}</span><span class="grow t1">Apuntar un gasto</span></button>
    <button class="row" data-act="ingreso"><span class="ico in">${IC.in}</span><span class="grow t1">Apuntar un ingreso</span></button>
    <button class="row" data-act="traspaso"><span class="ico tr">${IC.tr}</span><span class="grow t1">Traspaso a o desde una hucha</span></button>
-   <button class="row" data-act="importar"><span class="ico">${IC.dl}</span><span class="grow"><span class="t1">Importar extracto del banco</span><span class="t2">CSV del banco o extracto privado de Bolsillo</span></span></button>
+   <button class="row" ${simulando?'style="display:none"':''} data-act="importar"><span class="ico">${IC.dl}</span><span class="grow"><span class="t1">Importar extracto del banco</span><span class="t2">CSV del banco o extracto privado de Bolsillo</span></span></button>
   </div>`);
 }
 
@@ -785,7 +875,7 @@ function parseCSV(text){
 let preparado=null;
 function prepararExtracto(d){
   preparado=null;
-  if(!local||d.formato!=='bolsillo-extracto-1'||typeof d.csv!=='string')throw Error();
+  if(simulando||!local||d.formato!=='bolsillo-extracto-1'||typeof d.csv!=='string')throw Error();
   if(localStorage.getItem(PRIVATE))return openSheet(`${head('Extracto ya guardado')}<p>Tu cuenta privada ya está guardada en este dispositivo. No se repetirán los movimientos.</p>${LKEY===PRIVATE?'':'<button class="btn" data-act="cambiar">Abrir mi cuenta privada</button>'}`);
   const rows=parseCSV(d.csv);
   if(!rows?.length||rows.length!==d.csv.trim().split(/\r?\n/).filter(l=>l.trim()).length-1)throw Error();
@@ -815,7 +905,7 @@ function prepararExtracto(d){
     <button class="btn" data-act="activar">Importar y abrir</button>`);
 }
 function activarExtracto(){
-  if(!preparado||!local)return;
+  if(simulando||!preparado||!local)return;
   try{
     if(localStorage.getItem(PRIVATE))return toast('El extracto ya está guardado.');
     localStorage.setItem(PRIVATE,JSON.stringify(preparado));
@@ -934,12 +1024,16 @@ document.addEventListener('click',e=>{
   if(d.more)return masMovimiento(S.movs.find(x=>x.id===d.more));
   if(d.share){
     const m=S.movs.find(x=>x.id===d.share);if(!m)return;
-    const text=[m.concepto,sgn(m.importe),fdate(m.fecha)].join(' · ');
+    const text=(simulando?'Simulación · ':'')+[m.concepto,sgn(m.importe),fdate(m.fecha)].join(' · ');
     if(navigator.share)return navigator.share({text}).catch(e=>{if(e.name!=='AbortError')toast('No se pudo compartir.')});
     return navigator.clipboard.writeText(text).then(()=>toast('Movimiento copiado.')).catch(()=>toast('No se pudo copiar.'));
   }
   if(d.plan){const m=S.movs.find(x=>x.id===d.plan);if(m){sheetPlazos();$('#precio').value=String(-m.importe).replace('.',',');$('#precio').oninput()}return}
   const a=d.act;if(!a)return;
+  if(a==='simular'&&local)return sheetSimular();
+  if(a==='salirSim'&&simulando)return openSheet(`${head('Salir de la simulación')}<p>Se descartarán los cambios de esta simulación y volverás a tu cuenta original.</p><button class="btn" data-act="finSim">Descartar y volver</button><button class="btn alt" data-close>Seguir simulando</button>`);
+  if(a==='finSim')return salirSim();
+  if(simulando&&['cambiar','importar','activar','restore','backup','confRest','confImp'].includes(a))return toast('Sal de la simulación para usar esta opción.');
   if(a==='activar')return activarExtracto();
   if(a==='cambiar')return cambiarCuenta(LKEY===PRIVATE?BASE:PRIVATE);
   if(a==='nuevo'||a==='gasto')return sheetMov();
