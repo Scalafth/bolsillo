@@ -215,11 +215,18 @@ async function del(n,id){
 async function putCfg(c){S.cfg=c;render();if(local)return saveLocal();try{await store.doc(base).set({...c})}catch(e){fail(e)}}
 function fail(e){toast(e&&e.code==='quota_exceeded'?'No queda espacio para más datos: borra movimientos antiguos.':'No se pudo guardar. Revisa la conexión e inténtalo otra vez.')}
 
+// Una sola vez: las huchas Ahorros y Hacienda con 4.000 € cada una (las que falten por nombre).
+function seedHuchas(){
+  if(S.cfg.seedHuchas1)return;
+  const has=n=>S.huchas.some(h=>h.nombre.trim().toLowerCase()===n.toLowerCase());
+  for(const n of ['Hacienda','Ahorros'])if(!has(n))S.huchas.push({id:uid()+n.slice(0,2),nombre:n,objetivo:0,inicial:4000});
+  S.cfg={...S.cfg,seedHuchas1:true};saveLocal();
+}
 async function init(){
   const db=await window.claude?.use?.('db').catch(()=>null);
   const user=db?await window.claude.use('user').catch(()=>null):null;
   const id=user?await user.id().catch(()=>null):null;
-  if(!db||!id){local=true;loadLocal();for(const k in ready)ready[k]=true;render();return}
+  if(!db||!id){local=true;loadLocal();seedHuchas();for(const k in ready)ready[k]=true;render();return}
   store=db;base='data/users/'+id+'/app';
   const timer=setTimeout(()=>{if(!Object.values(ready).every(Boolean))toast('Tus datos tardan en llegar; revisa la conexión.')},10000);
   const done=k=>{ready[k]=true;if(Object.values(ready).every(Boolean))clearTimeout(timer);render()};
