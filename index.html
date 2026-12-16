@@ -60,8 +60,12 @@ h2 button,.link{color:var(--link);font-weight:600;font-size:16px;text-decoration
 .rail::-webkit-scrollbar{display:none}
 .rail>*{scroll-snap-align:start;flex:0 0 78%}
 .rail.sm>*{flex-basis:46%}
-.railnav{display:flex;justify-content:center;gap:6px;margin-top:2px}
-.railnav button{width:44px;height:36px;border-radius:18px;color:var(--mute);font-size:20px}
+.railnav{display:flex;justify-content:space-between;align-items:center;margin-top:0}
+.railnav button{width:44px;height:40px;display:grid;place-items:center;color:var(--ink)}
+.railnav button svg{width:22px;height:22px}.railnav button:disabled{color:#c4c4c4}
+.dots{display:flex;gap:7px}.dots i{width:7px;height:7px;border-radius:50%;background:#c4c4c4}.dots i.on{background:var(--ink)}
+.rail.accs>*{flex-basis:94%}
+h2.first{font-size:17px;margin:4px 0 10px}
 .tcard{padding:0;overflow:hidden}
 .tcard .top{height:86px;background:var(--blk);border-right:14px solid var(--green);color:#fff;padding:14px 16px;font-weight:800;font-size:22px;display:flex;justify-content:space-between}
 .tcard .top i{font-style:normal;font-size:13px;font-weight:600;opacity:.85}
@@ -168,6 +172,8 @@ const IC={
  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>',
  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>',
  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>',
+ case:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M8.5 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v2M3 12.5h18"/></svg>',
  pie:'<svg viewBox="0 0 24 24" width="42" height="42"><circle cx="12" cy="12" r="10" fill="#e4e4e4"/><path d="M12 2a10 10 0 0 1 9.5 13L12 12z" fill="#2fe0a8"/></svg>'
 };
 const CATS_G=['Supermercado','Restaurantes','Recibos','Hogar','Transporte','Compras','Ocio','Salud','Educación','Bizum enviado','Otros gastos'];
@@ -235,27 +241,36 @@ const mname=mk=>MES[Number(mk.slice(5))-1]+' '+mk.slice(0,4);
 // ---------- Vistas ----------
 const icoOf=m=>isTr(m)?`<span class="ico tr">${IC.tr}</span>`:m.importe>=0?`<span class="ico in">${IC.in}</span>`:`<span class="ico">${IC.out}</span>`;
 const movRow=(m,full)=>`<button class="row" data-mov="${esc(m.id)}">${icoOf(m)}<span class="grow"><span class="t1">${esc(full?String(m.concepto).toUpperCase():m.concepto)}</span><span class="t2">${full?fdate(m.fecha):rel(m.fecha)}${m.cat&&full?' · '+esc(m.cat):''}</span></span><span class="amt"><b class="${m.importe>0?'pos':''}">${sgn(m.importe)}</b>${full?`<span class="t2">${eur(m.saldo)}</span>`:''}</span></button>`;
-const rail=(id,items,cls='')=>`<div class="rail ${cls}" id="${id}" tabindex="0" aria-label="Desliza para ver más">${items}</div><div class="railnav"><button data-rail="${id}" data-d="-1" aria-label="Anterior">‹</button><button data-rail="${id}" data-d="1" aria-label="Siguiente">›</button></div>`;
+const railPos={};
+const rail=(id,items,cls='',n=1)=>`<div class="rail ${cls}" id="${id}" tabindex="0" aria-label="Desliza para ver más">${items}</div><div class="railnav" data-for="${id}"><button data-rail="${id}" data-d="-1" aria-label="Anterior">${IC.back}</button><span class="dots">${Array.from({length:n},(_,i)=>`<i class="${i===(railPos[id]||0)?'on':''}"></i>`).join('')}</span><button data-rail="${id}" data-d="1" aria-label="Siguiente" style="transform:scaleX(-1)">${IC.back}</button></div>`;
+const railIndex=r=>{const k=[...r.children];const x=r.scrollLeft;let best=0;k.forEach((c,i)=>{if(Math.abs(c.offsetLeft-r.firstElementChild.offsetLeft-x)<Math.abs(k[best].offsetLeft-r.firstElementChild.offsetLeft-x))best=i});return r.scrollLeft+r.clientWidth>=r.scrollWidth-4?k.length-1:best};
+function syncRail(r){const nav=document.querySelector(`.railnav[data-for="${r.id}"]`);if(!nav)return;const i=railIndex(r);railPos[r.id]=i;const ds=nav.querySelectorAll('.dots i');ds.forEach((d,j)=>d.classList.toggle('on',j===Math.min(i,ds.length-1)));const [p,nx]=nav.querySelectorAll('button');p.disabled=i<=0;nx.disabled=i>=r.children.length-1||r.scrollLeft+r.clientWidth>=r.scrollWidth-4}
+function railGo(r,d){const k=[...r.children];const i=Math.max(0,Math.min(k.length-1,railIndex(r)+d));r.scrollTo({left:k[i].offsetLeft-r.firstElementChild.offsetLeft,behavior:'smooth'})}
 const tCard=t=>{const g=gastoTarjeta(t),l=Number(t.limite)||0;return`<button class="card tcard" data-tar="${esc(t.id)}" style="text-align:left"><div class="top">${esc(t.nombre)}<i>${l?'Límite '+eur(l):''}</i></div><div class="bot"><b style="font-size:24px;font-weight:800">${eur(g)}</b><div class="t2">Gastado este mes${l?' de '+eur(l):''}</div>${l?`<div class="bar"><i style="width:${Math.min(100,g/l*100)}%"></i></div>`:''}</div></button>`};
 const hCard=h=>{const s=saldoHucha(h),o=Number(h.objetivo)||0;return`<button class="card hucha" data-huc="${esc(h.id)}"><span class="pig">${IC.pig}</span><span>${esc(h.nombre)}</span><b>${eur(s)}</b>${o?`<span class="t2">Objetivo ${eur(o)}</span><div class="bar"><i style="width:${Math.min(100,s/o*100)}%"></i></div>`:''}</button>`};
 
 function vInicio(){
   const last=[...withBalance()].reverse().slice(0,3);
-  return `<h2>Mis cuentas</h2>
-  <div class="card acc"><small>${esc(S.cfg.cuenta)}</small><div class="big">${eur(saldo())}</div>
+  const mk=today().slice(0,7),st=monthStats(mk),top=Object.entries(st.cats).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const cAcc=`<div class="card acc"><small>${esc(S.cfg.cuenta)}</small><div class="big">${eur(saldo())}</div>
    <div style="display:flex;justify-content:space-between;align-items:center"><span class="t2" style="font-size:15px">Últimos movimientos</span><button class="link" data-go="cuenta">Mostrar más</button></div>
-   ${last.length?last.map(m=>movRow(m,false)).join(''):'<p class="empty">Todavía no hay movimientos. Pulsa Añadir o importa tu extracto.</p>'}</div>
+   ${last.length?last.map(m=>movRow(m,false)).join(''):'<p class="empty">Todavía no hay movimientos. Pulsa Añadir o importa tu extracto.</p>'}</div>`;
+  const cMes=`<div class="card acc"><small>Este mes · ${MES[Number(mk.slice(5))-1]}</small><div class="big ${st.i-st.g>=0?'pos':''}">${sgn(Math.round((st.i-st.g)*100)/100)}</div>
+   <div style="display:flex;justify-content:space-between;align-items:center"><span class="t2" style="font-size:15px">Donde más gastas</span><button class="link" data-go="resumen">Ver resumen</button></div>
+   ${top.length?top.map(([c,v])=>`<div class="row"><span class="grow t1">${esc(c)}</span><b class="amt" style="font-weight:500">-${eur(v)}</b></div>`).join(''):'<p class="empty">Sin gastos este mes.</p>'}</div>`;
+  return `<h2 class="first">Mis cuentas</h2>
+  ${rail('rC',cAcc+cMes,'accs',2)}
   <div class="quick">
-   <button data-act="nuevo"><span class="c">${IC.plus}</span>Añadir movimiento</button>
+   <button data-act="bizum"><span class="c">${IC.send}</span>Apuntar Bizum</button>
    <button data-go="resumen"><span class="c">${IC.cal}</span>Mi resumen mensual</button>
    <button data-act="recibos"><span class="c">${IC.plug}</span>Mis recibos</button>
-   <button data-act="traspaso"><span class="c">${IC.pig}</span>Traspaso a hucha</button>
+   <button data-act="nomina"><span class="c">${IC.case}</span>Espacio nómina</button>
   </div>
   <h2>Mis tarjetas <button data-go="productos">Mostrar todo</button></h2>
-  ${rail('rT',S.tarjetas.map(tCard).join('')+`<button class="card add" data-act="tarjeta">+ Añadir tarjeta</button>`)}
+  ${rail('rT',S.tarjetas.map(tCard).join('')+`<button class="card add" data-act="tarjeta">+ Añadir tarjeta</button>`,'',S.tarjetas.length+1)}
   <button class="promo" data-go="resumen">${IC.pie}<span><b style="font-weight:600">¿En qué se te va el dinero?</b><br><span class="t2" style="font-size:15px">Mira tus gastos del mes por categorías.</span></span></button>
   <h2>Mis huchas <button data-go="huchas">Mostrar todo</button></h2>
-  ${rail('rH',S.huchas.map(hCard).join('')+`<button class="card add" data-act="hucha">+ Nueva hucha</button>`,'sm')}
+  ${rail('rH',S.huchas.map(hCard).join('')+`<button class="card add" data-act="hucha">+ Nueva hucha</button>`,'sm',S.huchas.length+1)}
   <button class="btn" data-go="productos">Consultar todos mis productos</button>`;
 }
 function vCuenta(){
@@ -313,6 +328,7 @@ function render(){
   document.querySelectorAll('nav.tabs [data-go]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===view||(view==='cuenta'||view==='productos')&&b.dataset.go==='inicio'));
   document.querySelectorAll('nav.tabs [aria-current]').forEach(b=>b.setAttribute('aria-current','page'));
   window.scrollTo(0,sy);
+  document.querySelectorAll('.rail').forEach(r=>{const k=r.children[railPos[r.id]||0];if(k)r.scrollLeft=k.offsetLeft-r.firstElementChild.offsetLeft;syncRail(r)});
   $('#avDot').hidden=!avisos().length;
   if(a==='q'){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 }
@@ -407,6 +423,19 @@ function sheetOperar(){
   </div>`);
 }
 
+// ---------- Espacio nómina ----------
+function sheetNomina(){
+  const ns=S.movs.filter(m=>m.cat==='Nómina'&&m.importe>0).sort((a,b)=>a.fecha<b.fecha?1:-1);
+  const y=today().slice(0,4),anio=ns.filter(m=>m.fecha.startsWith(y)).reduce((s,m)=>s+m.importe,0);
+  const ult12=ns.slice(0,12),media=ult12.length?ult12.reduce((s,m)=>s+m.importe,0)/ult12.length:0;
+  openSheet(`${head('Espacio nómina')}
+   ${ns.length?`<div class="det"><span class="ico in" style="margin:0 auto 10px">${IC.case}</span><div>Última nómina · ${fdate(ns[0].fecha)}</div><b class="pos">${eur(ns[0].importe)}</b></div>
+   <div class="kpis" style="grid-template-columns:1fr 1fr"><div><small>Cobrado en ${y}</small><b>${eur(anio)}</b></div><div><small>Media (últimas ${ult12.length})</small><b>${eur(media)}</b></div></div>
+   <h2>Nóminas</h2><div class="list" style="border-radius:10px;padding:0">${ns.map(m=>`<div class="row"><span class="grow"><span class="t1">${esc(m.concepto)}</span><span class="t2">${fdate(m.fecha)}</span></span><b class="amt pos">${sgn(m.importe)}</b></div>`).join('')}</div>`
+   :'<p class="empty">Aún no hay nóminas. Apunta un ingreso con la categoría Nómina, o importa tu extracto: las nóminas se reconocen solas.</p>'}
+   <div class="actsrow"><button class="btn" data-act="apNomina">Apuntar nómina</button></div>`);
+}
+
 // ---------- Avisos y ayuda ----------
 function avisos(){
   const out=[],mk=today().slice(0,7);
@@ -498,7 +527,7 @@ document.addEventListener('click',e=>{
   if(d.close!==undefined)return closeSheet();
   if(d.go){closeSheet();if(d.go==='cuenta'){tab='todo';query=''}return go(d.go)}
   if(d.op)return sheetOperar();
-  if(d.rail){const r=document.getElementById(d.rail);r.scrollBy({left:Number(d.d)*r.clientWidth*.8,behavior:'smooth'});return}
+  if(d.rail)return railGo(document.getElementById(d.rail),Number(d.d));
   if(d.tab){tab=d.tab;return render()}
   if(d.m){month=shiftMonth(month,Number(d.m));return render()}
   if(d.mov)return sheetMov(S.movs.find(x=>x.id===d.mov));
@@ -514,6 +543,9 @@ document.addEventListener('click',e=>{
   if(a==='nuevo'||a==='gasto')return sheetMov();
   if(a==='ingreso'){sheetMov();$('#tipo [data-t=i]').click();return}
   if(a==='traspaso')return sheetTr();
+  if(a==='bizum'){sheetMov();$('#fMov').cat.value='Bizum enviado';$('#fMov').con.value='Bizum a ';return}
+  if(a==='nomina')return sheetNomina();
+  if(a==='apNomina'){sheetMov();$('#tipo [data-t=i]').click();const f=$('#fMov');f.cat.value='Nómina';f.con.value='Nómina';return}
   if(a==='hucha')return sheetHucha();
   if(a==='tarjeta')return sheetTarjeta();
   if(a==='recibos'){tab='todo';query='Recibos';return go('cuenta')}
@@ -526,6 +558,8 @@ document.addEventListener('click',e=>{
   if(a==='confRest')return confRest();
   if(a==='copiar'){const csv='fecha;concepto;importe;categoria;nota\n'+sorted().map(m=>[fdate(m.fecha),m.concepto,String(m.importe).replace('.',','),isTr(m)?'Traspaso':m.cat||'',m.nota||''].map(x=>String(x).replace(/;/g,',')).join(';')).join('\n');navigator.clipboard.writeText(csv).then(()=>toast('Movimientos copiados. Pégalos en Excel o en Notas.')).catch(()=>toast('No se pudo copiar.'));return}
 });
+let railT=null;
+document.addEventListener('scroll',e=>{const r=e.target;if(r.classList?.contains('rail')){clearTimeout(railT);railT=setTimeout(()=>syncRail(r),60)}},true);
 $('#bSet').onclick=sheetAjustes;
 $('#bHelp').onclick=sheetAyuda;
 $('#bAv').onclick=sheetAvisos;
