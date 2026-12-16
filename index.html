@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
 --bg:light-dark(#fff,#121212);--card:light-dark(#fff,#1e1e1e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a8a8a8);
@@ -24,22 +24,22 @@
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 @media(display-mode:standalone){body{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:grid;grid-template-columns:92px 1fr 92px;align-items:center}
 header .hr{display:flex;justify-content:flex-end}
 .ib{position:relative}.dot{position:absolute;top:9px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--claret);border:2px solid var(--bg)}
-header h1{margin:0;text-align:center;font-weight:800;font-size:20px;letter-spacing:-.01em}
+header h1{margin:0;text-align:center;font-weight:500;font-size:19px;letter-spacing:.01em}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .ib svg{width:24px;height:24px}
 main{max-width:640px;margin:0 auto;padding:0 16px}
-h2{font-size:19px;font-weight:600;margin:26px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-h2 button,.link{color:var(--link);font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+h2{font-size:18px;font-weight:500;margin:26px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 button,.link{color:var(--link);font-weight:500;font-size:16px;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 .card{background:var(--card);border-radius:10px;padding:18px;box-shadow:0 2px 12px #00000014,0 0 0 1px #0000000a}
 .acc small{color:var(--mute)}
-.big{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 14px;font-variant-numeric:tabular-nums}
+.big{font-size:32px;font-weight:500;letter-spacing:-.01em;margin:2px 0 14px;font-variant-numeric:tabular-nums}
 .row{display:flex;align-items:center;gap:12px;padding:10px 0;width:100%;text-align:left}
 .row+.row{border-top:1px solid var(--line)}
 .ico{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--blk);color:#fff;box-shadow:0 0 0 1px #ffffff1f}
@@ -47,13 +47,13 @@ h2 button,.link{color:var(--link);font-weight:600;font-size:16px;text-decoration
 .ico.in{background:var(--green);color:var(--blk)}.ico.tr{background:var(--blk);color:var(--green)}
 .grow{flex:1}
 .grow{overflow:hidden}
-.t1{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t1{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t2{font-size:13px;color:var(--mute)}.row .t2{display:block}
 .amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.amt b{font-weight:600}.amt .t2{display:block}
+.amt b{font-weight:400}.amt .t2{display:block}
 .pos{color:var(--teal)}
 .quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px;text-align:center}
-.quick button{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:600;line-height:1.25}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:500;line-height:1.25}
 .quick span.c{width:68px;height:68px;border-radius:50%;background:var(--blk);display:grid;place-items:center;box-shadow:0 0 0 1px #ffffff1f}
 .quick svg{width:26px;height:26px;color:var(--green)}
 .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
@@ -67,39 +67,39 @@ h2 button,.link{color:var(--link);font-weight:600;font-size:16px;text-decoration
 .rail.accs>*{flex-basis:94%}
 h2.first{font-size:17px;margin:4px 0 10px}
 .tcard{padding:0;overflow:hidden}
-.tcard .top{height:86px;background:var(--blk);border-right:14px solid var(--green);color:#fff;padding:14px 16px;font-weight:800;font-size:22px;display:flex;justify-content:space-between}
-.tcard .top i{font-style:normal;font-size:13px;font-weight:600;opacity:.85}
+.tcard .top{height:86px;background:var(--blk);border-right:14px solid var(--green);color:#fff;padding:14px 16px;font-weight:500;font-size:22px;display:flex;justify-content:space-between}
+.tcard .top i{font-style:normal;font-size:13px;font-weight:500;opacity:.85}
 .tcard .bot{padding:14px 16px}
 .bar{height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:var(--teal);border-radius:4px}
 .hucha{display:flex;flex-direction:column;gap:6px;text-align:left}
 .pig{width:66px;height:66px;border-radius:50%;background:#eeeeee;display:grid;place-items:center;margin-bottom:8px;overflow:hidden}
 .pig svg{width:58px;height:64px;margin-top:6px}
-.hucha b{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
-.add{border:2px dashed var(--line);background:transparent;box-shadow:none;display:grid;place-items:center;color:var(--teal);font-weight:600;min-height:150px}
-.btn{display:block;margin:28px auto 0;background:var(--green);color:var(--blk);border:1px solid var(--blk);font-weight:600;border-radius:24px;padding:12px 22px;min-height:48px}
+.hucha b{font-size:21px;font-weight:500;font-variant-numeric:tabular-nums}
+.add{border:2px dashed var(--line);background:transparent;box-shadow:none;display:grid;place-items:center;color:var(--teal);font-weight:500;min-height:150px}
+.btn{display:block;margin:28px auto 0;background:var(--green);color:var(--blk);border:1px solid var(--blk);font-weight:500;border-radius:24px;padding:12px 22px;min-height:48px}
 .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn.dan{background:transparent;border:0;color:var(--claret);text-decoration:underline}
 .promo{margin-top:16px;background:var(--mint);border-radius:10px;padding:16px;display:flex;gap:14px;align-items:center;width:100%;text-align:left}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 10px;font-size:13px;color:var(--mute);min-height:58px}
-nav.tabs button[aria-current=page]{color:var(--ink);font-weight:600}
+nav.tabs button[aria-current=page]{color:var(--ink);font-weight:500}
 nav.tabs button[aria-current=page] svg{color:var(--teal)}
 nav.tabs svg{width:24px;height:24px}
 .sub{display:flex;align-items:center;gap:6px;margin:6px 0 4px}
-.sub h3{margin:0;font-size:28px;font-weight:800}
+.sub h3{margin:0;font-size:28px;font-weight:500}
 .hero{background:var(--mint);border-radius:8px;padding:14px 16px}
 .hero .big{margin:0}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:22px 0;text-align:center}
-.acts button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:600;line-height:1.2}
+.acts button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:500;line-height:1.2}
 .acts span{width:50px;height:50px;border-radius:50%;background:light-dark(#ececec,#2a2a2a);display:grid;place-items:center}
 .acts svg{width:22px;height:22px}
 .pair{display:grid;grid-template-columns:1fr 1fr;padding:14px 0}
 .pair>div{padding:0 16px}.pair>div+div{border-left:1px solid var(--line)}
-.pair small{color:var(--mute);font-size:14px}.pair b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.pair small{color:var(--mute);font-size:14px}.pair b{display:block;font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);margin-top:22px;position:sticky;top:calc(60px + env(safe-area-inset-top));background:var(--bg);z-index:2}
 .seg button{padding:12px 0;color:var(--mute);border-bottom:3px solid transparent;min-height:46px}
-.seg button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--teal)}
+.seg button[aria-selected=true]{color:var(--ink);font-weight:500;border-color:var(--teal)}
 .list{background:var(--card);border-radius:0 0 10px 10px;padding:0 16px}
 .empty{color:var(--mute);text-align:center;padding:26px 10px}
 .search{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px;margin-top:12px}
@@ -125,15 +125,15 @@ nav.tabs svg{width:24px;height:24px}
 .shd h4{margin:0;font-size:19px}
 .det{text-align:center;padding:4px 0 10px}
 .det .ico{margin:0 auto 10px;width:46px;height:46px}
-.det b{display:block;font-size:30px;font-weight:800;margin:4px 0}
+.det b{display:block;font-size:30px;font-weight:500;margin:4px 0}
 form label{display:block;font-size:14px;color:var(--mute);margin-top:14px}
 form input,form select,form textarea{display:block;width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:16px}
 .tog{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);border-radius:12px;padding:4px;margin-top:8px}
-.tog button{padding:10px;border-radius:9px;min-height:44px;font-weight:600;color:var(--mute)}
+.tog button{padding:10px;border-radius:9px;min-height:44px;font-weight:500;color:var(--mute)}
 .tog button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 .actsrow{display:flex;gap:10px;margin-top:20px}.actsrow .btn{margin:0;flex:1}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:24px;z-index:30;display:none;align-items:center;gap:14px;font-size:15px;max-width:92vw}
-#toast button{color:var(--green);font-weight:600;text-decoration:underline;min-height:36px}
+#toast button{color:var(--green);font-weight:500;text-decoration:underline;min-height:36px}
 .note{font-size:13px;color:var(--mute);text-align:center;margin:18px 0 0}
 .oplist .row{padding:14px 0}
 @media(prefers-reduced-motion:reduce){#sheet{transition:none}}
@@ -254,7 +254,7 @@ const rail=(id,items,cls='',n=1)=>`<div class="rail ${cls}" id="${id}" tabindex=
 const railIndex=r=>{const k=[...r.children];const x=r.scrollLeft;let best=0;k.forEach((c,i)=>{if(Math.abs(c.offsetLeft-r.firstElementChild.offsetLeft-x)<Math.abs(k[best].offsetLeft-r.firstElementChild.offsetLeft-x))best=i});return r.scrollLeft+r.clientWidth>=r.scrollWidth-4?k.length-1:best};
 function syncRail(r){const nav=document.querySelector(`.railnav[data-for="${r.id}"]`);if(!nav)return;const i=railIndex(r);railPos[r.id]=i;const ds=nav.querySelectorAll('.dots i');ds.forEach((d,j)=>d.classList.toggle('on',j===Math.min(i,ds.length-1)));const [p,nx]=nav.querySelectorAll('button');p.disabled=i<=0;nx.disabled=i>=r.children.length-1||r.scrollLeft+r.clientWidth>=r.scrollWidth-4}
 function railGo(r,d){const k=[...r.children];const i=Math.max(0,Math.min(k.length-1,railIndex(r)+d));r.scrollTo({left:k[i].offsetLeft-r.firstElementChild.offsetLeft,behavior:'smooth'})}
-const tCard=t=>{const g=gastoTarjeta(t),l=Number(t.limite)||0;return`<button class="card tcard" data-tar="${esc(t.id)}" style="text-align:left"><div class="top">${esc(t.nombre)}<i>${l?'Límite '+eur(l):''}</i></div><div class="bot"><b style="font-size:24px;font-weight:800">${eur(g)}</b><div class="t2">Gastado este mes${l?' de '+eur(l):''}</div>${l?`<div class="bar"><i style="width:${Math.min(100,g/l*100)}%"></i></div>`:''}</div></button>`};
+const tCard=t=>{const g=gastoTarjeta(t),l=Number(t.limite)||0;return`<button class="card tcard" data-tar="${esc(t.id)}" style="text-align:left"><div class="top">${esc(t.nombre)}<i>${l?'Límite '+eur(l):''}</i></div><div class="bot"><b style="font-size:24px;font-weight:500">${eur(g)}</b><div class="t2">Gastado este mes${l?' de '+eur(l):''}</div>${l?`<div class="bar"><i style="width:${Math.min(100,g/l*100)}%"></i></div>`:''}</div></button>`};
 const hCard=h=>{const s=saldoHucha(h),o=Number(h.objetivo)||0;return`<button class="card hucha" data-huc="${esc(h.id)}"><span class="pig">${IC.hucha}</span><span>${esc(h.nombre)}</span><b>${eur(s)}</b>${o?`<span class="t2">Objetivo ${eur(o)}</span><div class="bar"><i style="width:${Math.min(100,s/o*100)}%"></i></div>`:''}</button>`};
 
 function vInicio(){
@@ -276,7 +276,7 @@ function vInicio(){
   </div>
   <h2>Mis tarjetas <button data-go="productos">Mostrar todo</button></h2>
   ${rail('rT',S.tarjetas.map(tCard).join('')+`<button class="card add" data-act="tarjeta">+ Añadir tarjeta</button>`,'',S.tarjetas.length+1)}
-  <button class="promo" data-go="resumen">${IC.pie}<span><b style="font-weight:600">¿En qué se te va el dinero?</b><br><span class="t2" style="font-size:15px">Mira tus gastos del mes por categorías.</span></span></button>
+  <button class="promo" data-go="resumen">${IC.pie}<span><b style="font-weight:500">¿En qué se te va el dinero?</b><br><span class="t2" style="font-size:15px">Mira tus gastos del mes por categorías.</span></span></button>
   <h2>Mis huchas <button data-go="huchas">Mostrar todo</button></h2>
   ${rail('rH',S.huchas.map(hCard).join('')+`<button class="card add" data-act="hucha">+ Nueva hucha</button>`,'sm',S.huchas.length+1)}
   <button class="btn" data-go="productos">Consultar todos mis productos</button>`;
@@ -316,7 +316,7 @@ function vResumen(){
   <div class="month"><button class="ib" data-m="-1" aria-label="Mes anterior">${IC.back}</button><b>${mname(month)}</b><button class="ib" data-m="1" aria-label="Mes siguiente" style="transform:scaleX(-1)">${IC.back}</button></div>
   <div class="kpis"><div><small>Ingresos</small><b class="pos">${eur(st.i)}</b></div><div><small>Gastos</small><b>${eur(st.g)}</b></div><div><small>Ahorro</small><b>${eur(st.i-st.g)}</b></div></div>
   <h2>Gastos por categoría</h2>
-  <div class="card">${cats.length?cats.map(([c,v])=>`<div class="cat"><span>${esc(c)}</span><b style="font-weight:600">${eur(v)} <span class="t2">${Math.round(v/tot*100)}%</span></b><div class="bar"><i style="width:${v/cats[0][1]*100}%"></i></div></div>`).join(''):'<p class="empty">Sin gastos este mes.</p>'}</div>
+  <div class="card">${cats.length?cats.map(([c,v])=>`<div class="cat"><span>${esc(c)}</span><b style="font-weight:500">${eur(v)} <span class="t2">${Math.round(v/tot*100)}%</span></b><div class="bar"><i style="width:${v/cats[0][1]*100}%"></i></div></div>`).join(''):'<p class="empty">Sin gastos este mes.</p>'}</div>
   <h2>Últimos 6 meses</h2>
   <div class="card"><div class="cols">${ss.map((s,k)=>`<div title="${mname(ms[k])}"><i style="height:${s.i/mx*100}%"></i><i style="height:${s.g/mx*100}%"></i><span>${MES[Number(ms[k].slice(5))-1].slice(0,3)}</span></div>`).join('')}</div>
   <div class="legend"><span><i></i>Ingresos</span><span><i class="g"></i>Gastos</span></div></div>`;
