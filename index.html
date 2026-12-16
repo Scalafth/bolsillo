@@ -73,8 +73,8 @@ h2.first{font-size:17px;margin:4px 0 10px}
 .bar{height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:var(--teal);border-radius:4px}
 .hucha{display:flex;flex-direction:column;gap:6px;text-align:left}
-.pig{width:58px;height:58px;border-radius:50%;background:var(--mint);display:grid;place-items:center;margin-bottom:8px;color:var(--teal)}
-.pig svg{width:32px;height:32px}
+.pig{width:66px;height:66px;border-radius:50%;background:#eeeeee;display:grid;place-items:center;margin-bottom:8px;overflow:hidden}
+.pig svg{width:58px;height:64px;margin-top:6px}
 .hucha b{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
 .add{border:2px dashed var(--line);background:transparent;box-shadow:none;display:grid;place-items:center;color:var(--teal);font-weight:600;min-height:150px}
 .btn{display:block;margin:28px auto 0;background:var(--green);color:var(--blk);border:1px solid var(--blk);font-weight:600;border-radius:24px;padding:12px 22px;min-height:48px}
@@ -172,6 +172,7 @@ const IC={
  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>',
  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>',
  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ hucha:'<svg viewBox="7 3 50 56"><defs><radialGradient id="hbody" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#f1f1f1"/><stop offset="1" stop-color="#d2d2d2"/></radialGradient><linearGradient id="hcoin" x1="0" x2="1"><stop offset="0" stop-color="#5ff0c0"/><stop offset="1" stop-color="#16b884"/></linearGradient></defs><ellipse cx="32" cy="57.5" rx="15" ry="2.2" fill="#0000001f"/><path d="M15 40.5c-3.6-.3-5-3-3.4-5" fill="none" stroke="#c6c6c6" stroke-width="1.6" stroke-linecap="round"/><rect x="19" y="47" width="6" height="9" rx="2.5" fill="#e4e4e4"/><rect x="37" y="47" width="6" height="9" rx="2.5" fill="#e4e4e4"/><ellipse cx="31" cy="40" rx="17.5" ry="13.5" fill="url(#hbody)" stroke="#cdcdcd" stroke-width=".8"/><path d="M35.5 28.8 40 21.5l3.2 9z" fill="#2fe0a8"/><ellipse cx="47.5" cy="41" rx="4.2" ry="5.2" fill="#2fe0a8"/><circle cx="46.6" cy="39.4" r=".9" fill="#0b7d5b"/><circle cx="46.6" cy="42.6" r=".9" fill="#0b7d5b"/><circle cx="41.5" cy="35.5" r="1.5" fill="#2b2b2b"/><rect x="26" y="27.4" width="10" height="2" rx="1" fill="#9d9d9d"/><g transform="rotate(-8 31 16)"><ellipse cx="31" cy="16" rx="5.6" ry="9" fill="url(#hcoin)"/><ellipse cx="31" cy="16" rx="2.6" ry="5.6" fill="none" stroke="#ffffffaa" stroke-width="1.3"/></g></svg>',
  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>',
  case:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M8.5 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v2M3 12.5h18"/></svg>',
  pie:'<svg viewBox="0 0 24 24" width="42" height="42"><circle cx="12" cy="12" r="10" fill="#e4e4e4"/><path d="M12 2a10 10 0 0 1 9.5 13L12 12z" fill="#2fe0a8"/></svg>'
@@ -254,7 +255,7 @@ const railIndex=r=>{const k=[...r.children];const x=r.scrollLeft;let best=0;k.fo
 function syncRail(r){const nav=document.querySelector(`.railnav[data-for="${r.id}"]`);if(!nav)return;const i=railIndex(r);railPos[r.id]=i;const ds=nav.querySelectorAll('.dots i');ds.forEach((d,j)=>d.classList.toggle('on',j===Math.min(i,ds.length-1)));const [p,nx]=nav.querySelectorAll('button');p.disabled=i<=0;nx.disabled=i>=r.children.length-1||r.scrollLeft+r.clientWidth>=r.scrollWidth-4}
 function railGo(r,d){const k=[...r.children];const i=Math.max(0,Math.min(k.length-1,railIndex(r)+d));r.scrollTo({left:k[i].offsetLeft-r.firstElementChild.offsetLeft,behavior:'smooth'})}
 const tCard=t=>{const g=gastoTarjeta(t),l=Number(t.limite)||0;return`<button class="card tcard" data-tar="${esc(t.id)}" style="text-align:left"><div class="top">${esc(t.nombre)}<i>${l?'Límite '+eur(l):''}</i></div><div class="bot"><b style="font-size:24px;font-weight:800">${eur(g)}</b><div class="t2">Gastado este mes${l?' de '+eur(l):''}</div>${l?`<div class="bar"><i style="width:${Math.min(100,g/l*100)}%"></i></div>`:''}</div></button>`};
-const hCard=h=>{const s=saldoHucha(h),o=Number(h.objetivo)||0;return`<button class="card hucha" data-huc="${esc(h.id)}"><span class="pig">${IC.pig}</span><span>${esc(h.nombre)}</span><b>${eur(s)}</b>${o?`<span class="t2">Objetivo ${eur(o)}</span><div class="bar"><i style="width:${Math.min(100,s/o*100)}%"></i></div>`:''}</button>`};
+const hCard=h=>{const s=saldoHucha(h),o=Number(h.objetivo)||0;return`<button class="card hucha" data-huc="${esc(h.id)}"><span class="pig">${IC.hucha}</span><span>${esc(h.nombre)}</span><b>${eur(s)}</b>${o?`<span class="t2">Objetivo ${eur(o)}</span><div class="bar"><i style="width:${Math.min(100,s/o*100)}%"></i></div>`:''}</button>`};
 
 function vInicio(){
   const last=[...withBalance()].reverse().slice(0,3);
@@ -391,7 +392,7 @@ function sheetTr(m){
 }
 function sheetHucha(h){
   openSheet(`${head(h?esc(h.nombre):'Nueva hucha')}
-   ${h?`<div class="det"><span class="pig" style="margin:0 auto 8px">${IC.pig}</span><b>${eur(saldoHucha(h))}</b></div><div class="actsrow"><button class="btn" data-trh="${esc(h.id)}" data-dir="a">Aportar</button><button class="btn alt" data-trh="${esc(h.id)}" data-dir="d">Retirar</button></div>`:''}
+   ${h?`<div class="det"><span class="pig" style="margin:0 auto 8px">${IC.hucha}</span><b>${eur(saldoHucha(h))}</b></div><div class="actsrow"><button class="btn" data-trh="${esc(h.id)}" data-dir="a">Aportar</button><button class="btn alt" data-trh="${esc(h.id)}" data-dir="d">Retirar</button></div>`:''}
    <form id="fHuc" data-id="${esc(h?.id||'')}">
     <label>Nombre<input name="nom" required maxlength="40" value="${esc(h?.nombre||'')}" placeholder="Ahorros, Vacaciones…"></label>
     <label>Objetivo (€, opcional)<input name="obj" inputmode="decimal" value="${h?.objetivo?String(h.objetivo).replace('.',','):''}"></label>

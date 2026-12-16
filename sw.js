@@ -1,6 +1,6 @@
 // Bolsillo: funciona sin conexión. La página se pide primero a la red (para coger las actualizaciones)
 // y, si no hay conexión, sale de la caché. Iconos y fuentes, de la caché.
-const CACHE = 'bolsillo-v6';
+const CACHE = 'bolsillo-v7';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
