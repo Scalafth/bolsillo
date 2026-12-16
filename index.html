@@ -28,7 +28,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Libre Frankl
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:grid;grid-template-columns:92px 1fr 92px;align-items:center}
+header .hr{display:flex;justify-content:flex-end}
+.ib{position:relative}.dot{position:absolute;top:9px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--claret);border:2px solid var(--bg)}
 header h1{margin:0;text-align:center;font-weight:800;font-size:20px;letter-spacing:-.01em}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .ib svg{width:24px;height:24px}
@@ -100,7 +102,7 @@ nav.tabs svg{width:24px;height:24px}
 .month{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
 .month b{font-size:20px;text-transform:capitalize}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kpis div{background:var(--card);border-radius:10px;padding:12px}
+.kpis div{background:var(--card);border-radius:10px;padding:12px;box-shadow:0 2px 12px #00000014,0 0 0 1px #0000000a}
 .kpis small{color:var(--mute);font-size:13px;display:block}.kpis b{font-size:19px;font-variant-numeric:tabular-nums}
 .cat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0}
 .cat .bar{grid-column:1/-1;margin-top:2px;height:9px}.cat .bar i{background:var(--claret)}
@@ -135,9 +137,9 @@ form input,form select,form textarea{display:block;width:100%;margin-top:5px;pad
 </head>
 <body>
 <header>
-  <button class="ib" id="bSet" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <div><button class="ib" id="bHelp" aria-label="Ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.2-2.6 4"/><circle cx="12" cy="17.3" r=".9" fill="currentColor" stroke="none"/></svg></button></div>
   <h1>Bolsillo</h1>
-  <button class="ib" id="bImp" aria-label="Importar extracto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button>
+  <div class="hr"><button class="ib" id="bAv" aria-label="Avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="m3 6 9 7 9-7"/></svg><i class="dot" id="avDot" hidden></i></button><button class="ib" id="bSet" aria-label="Perfil y ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.5" r="3.2"/><path d="M5.8 18.6c1.4-2.3 3.6-3.4 6.2-3.4s4.8 1.1 6.2 3.4"/></svg></button></div>
 </header>
 <main id="view"><p class="empty">Cargando tus cuentas…</p></main>
 <nav class="tabs" aria-label="Secciones">
@@ -311,6 +313,7 @@ function render(){
   document.querySelectorAll('nav.tabs [data-go]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===view||(view==='cuenta'||view==='productos')&&b.dataset.go==='inicio'));
   document.querySelectorAll('nav.tabs [aria-current]').forEach(b=>b.setAttribute('aria-current','page'));
   window.scrollTo(0,sy);
+  $('#avDot').hidden=!avisos().length;
   if(a==='q'){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
 }
 function go(v){view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0);render();window.scrollTo(0,0)}
@@ -384,7 +387,7 @@ function sheetTarjeta(t){
    </form>`);
 }
 function sheetAjustes(){
-  openSheet(`${head('Ajustes')}
+  openSheet(`${head('Mi perfil')}
    <form id="fCfg">
     <label>Nombre de la cuenta<input name="nom" required maxlength="40" value="${esc(S.cfg.cuenta)}"></label>
     <label>Saldo inicial (antes del primer movimiento)<input name="ini" inputmode="decimal" value="${String(S.cfg.inicial||0).replace('.',',')}"></label>
@@ -402,6 +405,31 @@ function sheetOperar(){
    <button class="row" data-act="traspaso"><span class="ico tr">${IC.tr}</span><span class="grow t1">Traspaso a o desde una hucha</span></button>
    <button class="row" data-act="importar"><span class="ico">${IC.dl}</span><span class="grow"><span class="t1">Importar extracto del banco</span><span class="t2">Fichero CSV con fecha, concepto e importe</span></span></button>
   </div>`);
+}
+
+// ---------- Avisos y ayuda ----------
+function avisos(){
+  const out=[],mk=today().slice(0,7);
+  for(const t of S.tarjetas){const l=Number(t.limite)||0,g=gastoTarjeta(t);if(l&&g>=l)out.push(['Tarjeta '+t.nombre,'Has llegado al límite del mes: '+eur(g)+' de '+eur(l)+'.']);else if(l&&g>=l*.8)out.push(['Tarjeta '+t.nombre,'Llevas el '+Math.round(g/l*100)+' % del límite del mes ('+eur(g)+' de '+eur(l)+').'])}
+  for(const h of S.huchas){const o=Number(h.objetivo)||0;if(o&&saldoHucha(h)>=o)out.push(['Hucha '+h.nombre,'¡Objetivo conseguido! Tiene '+eur(saldoHucha(h))+'.'])}
+  if(S.movs.length&&saldo()<0)out.push(['Saldo en negativo','La cuenta está en '+eur(saldo())+'.']);
+  const st=monthStats(mk);if(st.g>st.i&&st.i>0)out.push(['Este mes gastas más de lo que entra',eur(st.g)+' de gastos frente a '+eur(st.i)+' de ingresos.']);
+  const rec=S.movs.filter(m=>mkey(m.fecha)===mk&&m.cat==='Recibos');if(rec.length)out.push(['Recibos de '+MES[Number(mk.slice(5))-1],rec.length+' recibo(s) por '+eur(-rec.reduce((s,m)=>s+m.importe,0))+'.']);
+  if(local&&S.movs.length){const u=S.cfg.ultimaCopia;const dias=u?Math.floor((new Date(today())-new Date(u))/864e5):null;if(dias==null||dias>=30)out.push(['Haz una copia de seguridad',u?'La última fue hace '+dias+' días.':'Todavía no has hecho ninguna. Perfil → Hacer copia.'])}
+  return out;
+}
+function sheetAvisos(){
+  const a=avisos();
+  openSheet(`${head('Avisos')}${a.length?`<div class="oplist">${a.map(([t,d])=>`<div class="row"><span class="ico tr">${IC.cal}</span><span class="grow"><span class="t1" style="white-space:normal">${esc(t)}</span><span class="t2" style="font-size:14px">${esc(d)}</span></span></div>`).join('')}</div>`:'<p class="empty">No tienes avisos.</p>'}`);
+}
+function sheetAyuda(){
+  openSheet(`${head('Ayuda')}<div style="font-size:15px">
+   <p><b>Empezar:</b> en Perfil (arriba a la derecha) pon el nombre de tu cuenta y el saldo que tenía antes del primer movimiento que vayas a apuntar.</p>
+   <p><b>Apuntar:</b> botón Añadir movimiento o Operar (abajo). Toca un movimiento para verlo, editarlo o borrarlo.</p>
+   <p><b>Importar el extracto:</b> descarga los movimientos del banco en CSV y elige Operar → Importar extracto. Los que ya tenías no se repiten.</p>
+   <p><b>Huchas:</b> crea una y usa Traspaso para mover dinero de la cuenta a la hucha o al revés.</p>
+   <p><b>Tarjetas:</b> pon un límite mensual y, al apuntar un gasto, elige la tarjeta: verás cuánto llevas gastado.</p>
+   <p><b>Copia de seguridad:</b> los datos están solo en este iPhone. En Perfil → Hacer copia, guárdala en Archivos o iCloud.</p></div>`);
 }
 
 // ---------- Importar CSV ----------
@@ -447,7 +475,9 @@ async function confImp(){
 async function backup(){
   const name='bolsillo-copia-'+today()+'.json';
   const file=new File([JSON.stringify({app:'bolsillo',v:1,fecha:today(),...S},null,1)],name,{type:'application/json'});
-  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name==='AbortError')return}
+  const mark=()=>{S.cfg={...S.cfg,ultimaCopia:today()};saveLocal();render()};
+  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return mark()}}catch(e){if(e.name==='AbortError')return}
+  setTimeout(mark,500);
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 let restoring=null;
@@ -497,7 +527,8 @@ document.addEventListener('click',e=>{
   if(a==='copiar'){const csv='fecha;concepto;importe;categoria;nota\n'+sorted().map(m=>[fdate(m.fecha),m.concepto,String(m.importe).replace('.',','),isTr(m)?'Traspaso':m.cat||'',m.nota||''].map(x=>String(x).replace(/;/g,',')).join(';')).join('\n');navigator.clipboard.writeText(csv).then(()=>toast('Movimientos copiados. Pégalos en Excel o en Notas.')).catch(()=>toast('No se pudo copiar.'));return}
 });
 $('#bSet').onclick=sheetAjustes;
-$('#bImp').onclick=()=>$('#file').click();
+$('#bHelp').onclick=sheetAyuda;
+$('#bAv').onclick=sheetAvisos;
 $('#scrim').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();const r=e.target.closest?.('.rail');if(r&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();r.scrollBy({left:(e.key==='ArrowRight'?1:-1)*r.clientWidth*.8,behavior:'smooth'})}});
 $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)onFile(f)};
@@ -512,7 +543,7 @@ document.addEventListener('submit',e=>{
     put('movs',{id:f.dataset.id||uid(),ts:old?.ts||Date.now(),fecha:v('fec'),concepto:(sale?'Traspaso desde hucha ':'Traspaso a hucha ')+h.nombre,importe:Math.round((sale?imp:-imp)*100)/100,hucha:h.id,cat:'Traspaso',nota:''});closeSheet();return toast('Traspaso hecho.')}
   if(f.id==='fHuc'){put('huchas',{id:f.dataset.id||uid(),nombre:v('nom'),objetivo:num(v('obj'))||0,inicial:num(v('ini'))||0});closeSheet();return toast('Hucha guardada.')}
   if(f.id==='fTar'){put('tarjetas',{id:f.dataset.id||uid(),nombre:v('nom'),limite:num(v('lim'))||0});closeSheet();return toast('Tarjeta guardada.')}
-  if(f.id==='fCfg'){putCfg({cuenta:v('nom'),inicial:num(v('ini'))||0});closeSheet();return toast('Ajustes guardados.')}
+  if(f.id==='fCfg'){putCfg({...S.cfg,cuenta:v('nom'),inicial:num(v('ini'))||0});closeSheet();return toast('Ajustes guardados.')}
 });
 const fromHash=()=>{const h=location.hash.slice(1);view=VIEWS[h]?h:'inicio';render();window.scrollTo(0,0)};
 window.addEventListener('hashchange',fromHash);
