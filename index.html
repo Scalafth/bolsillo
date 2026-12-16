@@ -9,19 +9,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bolsillo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f3f3f3,#121212);--card:light-dark(#fff,#1e1e1e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a8a8a8);
+:root{color-scheme:light;
+--bg:light-dark(#fff,#121212);--card:light-dark(#fff,#1e1e1e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a8a8a8);
 --line:light-dark(#e6e6e6,#2e2e2e);--teal:light-dark(#009b72,#2fe0a8);--claret:light-dark(#d4334f,#ff6b81);--soft:light-dark(#f6f6f6,#181818);
 --green:#2fe0a8;--blk:#111;--link:light-dark(#0a66c2,#5aa9ff);--mint:light-dark(#dcfbf0,#10302a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -37,7 +35,7 @@ header h1{margin:0;text-align:center;font-weight:800;font-size:20px;letter-spaci
 main{max-width:640px;margin:0 auto;padding:0 16px}
 h2{font-size:19px;font-weight:600;margin:26px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 h2 button,.link{color:var(--link);font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:3px;min-height:44px}
-.card{background:var(--card);border-radius:10px;padding:18px;box-shadow:0 1px 3px #0000000d}
+.card{background:var(--card);border-radius:10px;padding:18px;box-shadow:0 2px 12px #00000014,0 0 0 1px #0000000a}
 .acc small{color:var(--mute)}
 .big{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 14px;font-variant-numeric:tabular-nums}
 .row{display:flex;align-items:center;gap:12px;padding:10px 0;width:100%;text-align:left}
@@ -75,7 +73,7 @@ h2 button,.link{color:var(--link);font-weight:600;font-size:16px;text-decoration
 .add{border:2px dashed var(--line);background:transparent;box-shadow:none;display:grid;place-items:center;color:var(--teal);font-weight:600;min-height:150px}
 .btn{display:block;margin:28px auto 0;background:var(--green);color:var(--blk);border:1px solid var(--blk);font-weight:600;border-radius:24px;padding:12px 22px;min-height:48px}
 .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.btn.dan{background:transparent;color:var(--claret);text-decoration:underline}
+.btn.dan{background:transparent;border:0;color:var(--claret);text-decoration:underline}
 .promo{margin-top:16px;background:var(--mint);border-radius:10px;padding:16px;display:flex;gap:14px;align-items:center;width:100%;text-align:left}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 10px;font-size:13px;color:var(--mute);min-height:58px}
