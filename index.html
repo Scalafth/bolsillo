@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="gated">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -586,9 +586,47 @@ header h1.named,.plastic .faceTitle,.art .faceTitle,.faceTitle+small{min-width:0
 #fNames legend{font-weight:500;overflow-wrap:anywhere;max-width:100%;padding:0}
 #fNames label{margin-top:8px}
 #fNames .link{display:block;margin:12px auto 0;min-height:44px}
+html.gated{overflow:hidden;background:#00e8b2}
+html.gated body>:not(#welcome){visibility:hidden!important}
+#welcome{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;padding:0;border:0;margin:0;background:white;color:#191919;overscroll-behavior:contain}
+#welcome::backdrop{background:#00e8b2}
+.welcomeBody{position:relative;text-align:center;min-height:max(100%,560px);padding:clamp(170px,29.8dvh,350px) 20px max(22px,env(safe-area-inset-bottom));background:linear-gradient(105deg,#00e4bd,#00ee9c) top/100% 54.6% no-repeat}
+.welcomeBrand{position:absolute;top:clamp(100px,20dvh,245px);left:50%;transform:translate(-50%,-50%);font-size:23px;letter-spacing:-1.3px;line-height:1}
+.welcomeBrand svg{position:absolute;width:110px;left:50%;top:50%;transform:translate(-50%,-47%);fill:none;stroke:currentColor;stroke-width:3.8;stroke-linecap:round}
+.welcomeCard{background:white;border-radius:6px;max-width:430px;margin:auto;padding:27px 12px 0;box-shadow:0 12px 23px -6px #0003}
+#welcome h2{outline:none;display:block;font-weight:500;line-height:1.4;font-size:20px;margin:0;overflow-wrap:anywhere}
+#welcome p{margin:4px auto 0;color:#595959;font-size:12px;font-weight:300}
+#enterApp{display:flex;width:100%;align-items:center;flex-direction:column;justify-content:space-between;padding:clamp(35px,7dvh,72px) 0 32px;gap:clamp(24px,4.6dvh,48px);font-size:14px;color:#444;font-weight:300}
+#enterApp svg{height:80px;width:80px;fill:none;stroke:#0076d7;stroke-width:2.8;stroke-linecap:round}
+#enterApp:active svg{transform:scale(.94)}
+#welcome #accessNote{font-size:14px;margin-top:clamp(24px,7dvh,72px);max-width:350px;font-weight:400}
+#welcome .trace{background:#ffffffa8}
+#accessMsg{font-size:14px;color:#444}
+@media(prefers-reduced-motion:no-preference){
+ #welcome.intro .welcomeBody:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#00e4bd,#00ee9c);animation:veil 1.1s both;pointer-events:none}
+ #welcome.intro .welcomeBrand{animation:brandUp 1.1s cubic-bezier(.26,.65,.25,1) both}
+ #welcome.intro :is(.welcomeCard,#accessNote){animation:present .42s .66s backwards}
+ @keyframes veil{0%,55%{opacity:1}100%{opacity:0}}
+ @keyframes brandUp{0%,48%{top:50%;transform:translate(-50%,-50%) scale(1.34)}}
+ @keyframes present{from{opacity:0;transform:translateY(25px)}}
+}
 </style>
 </head>
 <body>
+<dialog id="welcome" aria-labelledby="hello">
+ <div class="welcomeBody">
+  <div class="welcomeBrand"><svg aria-hidden="true" viewBox="0 0 120 90"><path d="M37 24a27 27 0 0 1 50 0M87 52Q80 66 64 66H18a10 10 0 1 0 10 10V54"/></svg><strong>Bolsillo</strong></div>
+  <div class="welcomeCard">
+   <h2 id="hello" autofocus tabindex="-1">Hola</h2><p id="lastVisit"></p>
+   <button id="enterApp" type="button">
+    <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M5 27v-8Q5 5 19 5h8m26 0h8q14 0 14 14v8m0 26v8q0 14-14 14h-8m-26 0h-8Q5 75 5 61v-8M25 32v5m30-5v5M41 32v11q0 4-5 4M27 56q13 9 26 0"/></svg>
+    <span></span>
+   </button>
+  </div>
+  <p id="accessNote" role="status"></p>
+ </div>
+</dialog>
+
 <header>
   <div><button class="ib" id="backAccount" data-go="inicio" aria-label="Volver a Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 5 9 12l7 7"/></svg></button><button class="ib" id="bHelp" aria-label="Ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.2-2.6 4"/><circle cx="12" cy="17.3" r=".9" fill="currentColor" stroke="none"/></svg></button></div>
   <h1>Bolsillo</h1>
@@ -1112,13 +1150,14 @@ function freezePage(){
 }
 // La capa y el esqueleto pertenecen únicamente a la vista que los creó.
 let stopReveal;
+const traceGraphic=`<svg viewBox="0 0 100 100"><path d="M25 75v16a16 16 0 1 1-16-16h42a42 42 0 1 0-42-42v42" pathLength="320" fill="none" stroke="#00e6bd" stroke-width="6.5" stroke-linecap="round"/></svg>`;
 function reveal(cover,ms,placeholder=false){
   stopReveal?.();
   if(reducedMotion.matches)return;
   const layer=document.createElement('div');
   layer.className='trace'+(cover?' blank':'');
   layer.setAttribute('aria-hidden','true');
-  layer.innerHTML=`<svg viewBox="0 0 100 100"><path d="M25 75v16a16 16 0 1 1-16-16h42a42 42 0 1 0-42-42v42" pathLength="320" fill="none" stroke="#00e6bd" stroke-width="6.5" stroke-linecap="round"/></svg>`;
+  layer.innerHTML=traceGraphic;
   document.body.append(layer);
   if(cover)layer.animate([{transform:'translateY('+innerHeight+'px)'},{transform:'translateY(0)'}],200);
   const bones=document.createElement('div');
@@ -1340,7 +1379,7 @@ function saveNames(f){
   closeSheet();render();toast('Personalización guardada.');
 }
 function sheetAjustes(){
-  const customize='<button class="row" data-act="customize"><span class="grow t1">Personalización</span><span aria-hidden="true">›</span></button>';
+  const customize='<button class="row" data-act="customize"><span class="grow t1">Personalización</span><span aria-hidden="true">›</span></button><button class="row" data-act="access"><span class="grow t1">Acceso a Bolsillo</span><span aria-hidden="true">›</span></button>';
   if(simulando)return openSheet(`${head('Simulación')}${customize}<p>Los cambios se guardan en una copia de tu cuenta.</p><button class=btn data-act=simular>Añadir movimiento</button><button class=btn data-act=salirSim>Salir de la simulación</button>`);
   openSheet(`${head('Mi perfil')}${customize}
    ${local&&localStorage.getItem(PRIVATE)?`<button class="link" data-act="cambiar">${LKEY===PRIVATE?'Volver a la cuenta anterior':'Abrir mi extracto privado'}</button>`:''}
@@ -1446,7 +1485,7 @@ function sheetAvisos(){
   openSheet(head('Avisos'));
 }
 function sheetAyuda(){
-  openSheet(`${head('Ayuda · Bolsillo v21')}<div style="font-size:15px">
+  openSheet(`${head('Ayuda · Bolsillo v22')}<div style="font-size:15px">
    <p><b>Empezar:</b> en Perfil (arriba a la derecha) pon el nombre de tu cuenta y el saldo que tenía antes del primer movimiento que vayas a apuntar.</p>
    <p><b>Apuntar:</b> botón Añadir movimiento o Operar (abajo). Toca un movimiento para verlo, editarlo o borrarlo.</p>
    <p><b>Importar el extracto:</b> descarga los movimientos del banco en CSV y elige Operar → Importar extracto. Los que ya tenías no se repiten.</p>
@@ -1717,6 +1756,9 @@ document.addEventListener('click',e=>{
   }
   if(d.plan){const m=S.movs.find(x=>x.id===d.plan);if(m){sheetPlazos();$('#precio').value=String(-m.importe).replace('.',',');$('#precio').oninput()}return}
   const a=d.act;if(!a)return;
+  if(a==='access')return accessSettings();
+  if(a==='manageKey')return manageKey(b);
+  if(a==='lockNow'){closeSheet(true);return showWelcome()}
   if(a==='customize')return sheetNames();
   if(a==='resetNames'){
     for(const input of b.form.querySelectorAll('input'))input.value='';
@@ -1785,6 +1827,11 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value
 document.addEventListener('submit',e=>{
   if(e.target.method==='dialog')return;
   e.preventDefault();const f=e.target,v=n=>f.elements[n]?.value.trim();
+  if(f.id==='fGreeting'){
+    try{localStorage.setItem(greetingKey,v('greeting'));closeSheet();toast('Saludo guardado.')}
+    catch{toast('No se pudo guardar el saludo.')}
+    return;
+  }
   if(f.id==='fNames')return saveNames(f);
   if(f.id==='transfer')return transferSubmit(f);
   if(f.id==='fPendiente'){
@@ -1812,8 +1859,148 @@ document.addEventListener('submit',e=>{
 });
 const fromHash=()=>{const h=location.hash.slice(1);view=VIEWS[h]?h:'inicio';render();window.scrollTo(0,0)};
 window.addEventListener('hashchange',fromHash);
-fromHash();
-init();
+// Bloqueo local de la interfaz. Nunca se solicitan claves bancarias.
+const gate=$('#welcome'),enter=$('#enterApp'),accessNote=$('#accessNote');
+const lockKey='bolsillo-passkey-v1',visitKey='bolsillo-ultima-visita',greetingKey='bolsillo-saludo';
+const readSetting=key=>localStorage.getItem(key);
+const encode=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
+const decode=str=>Uint8Array.from(atob(str),ch=>ch.charCodeAt(0));
+const nonce=()=>crypto.getRandomValues(new Uint8Array(32));
+const hash256=async bytes=>new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+const available=()=>window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials&&window.AuthenticatorAttestationResponse?.prototype.getPublicKey;
+let stagedKey=null,started=false,attempt=0;
+function accessSettings(){
+ stagedKey=null;
+ const enabled=!!readSetting(lockKey);
+ openSheet(`${head('Acceso a Bolsillo')}
+ <form id="fGreeting"><label>Nombre para el saludo<input name="greeting" maxlength="24" placeholder="Tu nombre" value="${esc(readSetting(greetingKey))}"></label>
+ <div class="actsrow"><button class="btn alt" type="submit">Guardar saludo</button></div></form>
+ <h2>${enabled?'Bloqueo activado':'Bloqueo desactivado'}</h2>
+ <p>La llave de acceso de Bolsillo permite verificarte con Face ID, Touch ID o el código que ofrezca tu dispositivo.</p>
+ <p class="note">Al activarlo, se pedirá verificación al abrir la app o volver a ella. El bloqueo oculta la pantalla y no cifra los datos locales. Conserva la llave y una copia de seguridad de tus datos.</p>
+ <button class="btn" data-act="manageKey">${enabled?'Desactivar bloqueo':'Activar con llave de acceso'}</button>
+ <p role="status" id="accessMsg"></p>
+ <button class="link" data-act="lockNow">Volver a la pantalla de inicio de sesión</button>`);
+}
+// Las firmas ES256 de WebAuthn vienen en DER. Web Crypto usa r y s de 32 bytes.
+function rawSignature(signature){
+ const der=new Uint8Array(signature),raw=new Uint8Array(64);
+ if(der[0]!==48||der[1]!==der.length-2)throw Error();
+ let i=2;
+ for(const offset of [0,32]){
+   if(der[i++]!==2)throw Error();
+   const size=der[i++];
+   if(!size||size>33||i+size>der.length||(size===33&&der[i]!==0))throw Error();
+   raw.set(der.slice(i+Math.max(0,size-32),i+size),offset+32-Math.min(size,32));
+   i+=size;
+ }
+ if(i!==der.length)throw Error();
+ return raw;
+}
+async function verifyKey(key){
+ const challenge=nonce();
+ const cred=await navigator.credentials.get({publicKey:{challenge,rpId:location.hostname,userVerification:'required',
+   allowCredentials:[{type:'public-key',id:decode(key.id)}],timeout:60000}});
+ const r=cred.response,client=JSON.parse(new TextDecoder().decode(r.clientDataJSON)),auth=new Uint8Array(r.authenticatorData);
+ const wanted=encode(challenge).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+ if(encode(cred.rawId)!==key.id||client.type!=='webauthn.get'||client.origin!==location.origin||client.crossOrigin||
+   client.challenge!==wanted||auth.length<37||(auth[32]&5)!==5)throw Error();
+ const rpHash=await hash256(new TextEncoder().encode(location.hostname));
+ if(!rpHash.every((b,i)=>b===auth[i]))throw Error();
+ const pub=await crypto.subtle.importKey('spki',decode(key.publicKey),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+ const signed=new Uint8Array(auth.length+32);
+ signed.set(auth);signed.set(await hash256(r.clientDataJSON),auth.length);
+ if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,rawSignature(r.signature),signed))throw Error();
+}
+async function manageKey(btn){
+ const msg=$('#accessMsg');
+ if(!available()){msg.textContent='Este navegador no permite configurar una llave de acceso. Prueba en Safari actualizado.';return}
+ btn.disabled=true;
+ try{
+   const stored=readSetting(lockKey);
+   if(!stored&&!stagedKey){
+     const result=await navigator.credentials.create({publicKey:{
+       challenge:nonce(),rp:{name:'Bolsillo',id:location.hostname},
+       user:{id:nonce(),name:'Bolsillo personal',displayName:'Bolsillo personal'},
+       pubKeyCredParams:[{type:'public-key',alg:-7}],timeout:60000,attestation:'none',
+       authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',userVerification:'required'}
+     }});
+     if(!btn.isConnected)return;
+     const publicKey=result.response.getPublicKey();
+     if(!publicKey||result.response.getPublicKeyAlgorithm()!==-7)throw Error();
+     stagedKey={id:encode(result.rawId),publicKey:encode(publicKey)};
+     btn.textContent='Verificar y activar';
+     msg.textContent='Confirma que puedes usar la llave antes de activar el bloqueo.';
+     return;
+   }
+   const key=stored?JSON.parse(stored):stagedKey;
+   await verifyKey(key);
+   if(!btn.isConnected||!sheetEl.classList.contains('open')||readSetting(lockKey)!==stored)return;
+   if(stored)localStorage.removeItem(lockKey);
+   else localStorage.setItem(lockKey,JSON.stringify(key));
+   stagedKey=null;
+   closeSheet();toast(stored?'Bloqueo desactivado.':'Bloqueo activado.');
+ }catch{msg.textContent='No se ha completado la verificación. El bloqueo sigue como estaba.'}
+ finally{btn.disabled=false}
+}
+function showWelcome(first=false){
+ attempt++;
+ document.documentElement.classList.add('gated');
+ gate.classList.toggle('intro',first);
+ gate.querySelector('.trace')?.remove();
+ if(!gate.open)gate.showModal();
+ gate.scrollTop=0;
+ enter.disabled=false;
+ try{
+   const locked=!!readSetting(lockKey),last=Number(readSetting(visitKey)),name=readSetting(greetingKey);
+   $('#hello').textContent=name?'Hola '+name:'Hola';
+   $('#lastVisit').textContent=last?'Último acceso · '+new Date(last).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Bienvenido a Bolsillo';
+   enter.querySelector('span').textContent=locked?'Pulsa aquí para verificar tu identidad':'Pulsa aquí para entrar';
+   accessNote.textContent=locked?'Usa tu llave de acceso de Bolsillo.':'Sin bloqueo · Puedes activar Face ID en Perfil → Acceso a Bolsillo.';
+ }catch{enter.disabled=true;accessNote.textContent='No se ha podido leer el almacenamiento del dispositivo.'}
+}
+gate.addEventListener('cancel',e=>e.preventDefault());
+enter.onclick=async()=>{
+ if(enter.disabled)return;
+ const token=++attempt;
+ enter.disabled=true;
+ try{
+   const stored=readSetting(lockKey);
+   if(stored)await verifyKey(JSON.parse(stored));
+   if(token!==attempt)return;
+   if(!reducedMotion.matches){
+     const loader=document.createElement('div');
+     loader.className='trace';loader.innerHTML=traceGraphic;
+     gate.append(loader);
+     await new Promise(done=>setTimeout(done,800));
+     if(token!==attempt)return;
+     loader.remove();
+   }
+   if(document.hidden||stored!==readSetting(lockKey))return showWelcome();
+   try{localStorage.setItem(visitKey,String(Date.now()))}catch{}
+   if(!started){started=true;fromHash();init()}
+   hiddenAt=0;gate.close();document.documentElement.classList.remove('gated');
+ }catch{
+   if(token!==attempt)return;
+   accessNote.textContent='No se ha podido verificar el acceso. Pulsa el icono para volver a intentarlo.';
+   enter.disabled=false;
+ }
+};
+let hiddenAt=0;
+function coverOnLeave(){
+ if(gate.open)return;
+ hiddenAt=Date.now();
+ try{if(readSetting(lockKey))showWelcome()}catch{showWelcome()}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)coverOnLeave();
+ else if(hiddenAt&&Date.now()-hiddenAt>30000&&!gate.open)showWelcome();
+});
+window.addEventListener('pagehide',coverOnLeave);
+window.addEventListener('pageshow',e=>{if(e.persisted&&!gate.open)showWelcome()});
+window.addEventListener('storage',e=>{if(e.key===lockKey||e.key===null)showWelcome()});
+showWelcome(true);
+
 // Instalada en el iPhone: funciona sin conexión y pide que no se borren los datos.
 if(!/claude\.ai$|claudeusercontent/.test(location.hostname)){
   try{navigator.serviceWorker?.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
