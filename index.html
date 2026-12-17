@@ -14,6 +14,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
+@font-face{font-family:Comfortaa;src:url(comfortaa.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Montserrat;src:url(montserrat.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Roboto;src:url(roboto.woff2) format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
 :root{color-scheme:light;
 --bg:light-dark(#fff,#121212);--card:light-dark(#fff,#1e1e1e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a8a8a8);
@@ -518,9 +520,11 @@ html:has(#sheet.open){overflow:hidden}
 .inicio .rail.accs .newAccount{display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center;gap:14px;font-weight:300;font-size:15px;line-height:1.55}
 .newAccount span{border:13px solid #f5f5f5;background:var(--green);border-radius:50%;width:56px;height:56px;font-size:24px;line-height:30px;font-weight:500}
 .newAccount .btn{font-size:14px;padding:5px 16px;min-height:32px;margin:0}
-.inicio .wallet .plastic,.producto .art{letter-spacing:-.04em;font-weight:700;font-size:clamp(20px,6.6vw,27px);line-height:1}
-.inicio .wallet .plastic small,.producto .art small{font-size:clamp(9px,2.55vw,10px);letter-spacing:0;font-weight:600;align-self:flex-start;margin-top:7px}
-.producto .art small{margin-top:9px}
+.inicio .wallet .plastic,.producto .art{font:700 clamp(22px,7vw,29px)/1.18 Comfortaa,Roboto,sans-serif;letter-spacing:-.028em;-webkit-text-stroke:.65px}
+.producto .art{font-size:clamp(24px,7.85vw,33px)}
+.faceTitle{padding:1px 2px;margin:-1px -2px}
+.inicio .wallet .plastic small,.producto .art small{font:700 clamp(9px,2.55vw,10px)/1.25 Montserrat,Roboto,sans-serif;-webkit-text-stroke:0;letter-spacing:-.035em;align-self:flex-start;margin-top:8px}
+.producto .art small{margin-top:8px;font-size:clamp(9px,2.75vw,11px)}
 .inicio .wallet.debit .plastic,.producto .art.debitArt{background:linear-gradient(90deg,transparent 60.5%,#ffffff66 61% 65%,transparent 65.5%),linear-gradient(103deg,#00f7d4,#00dcb9 40%,#347069 74%,#314746)}
 .inicio .wallet.new .plastic{overflow:visible}
 .producto .savingTitle{margin-top:15px}
@@ -579,7 +583,9 @@ html:has(#sheet.open){overflow:hidden}
  .bones{animation:pulse .65s ease-in-out alternate infinite}
  @keyframes pulse{from{filter:brightness(.99)}to{filter:brightness(1.03)}}
 }
-header h1.named,.plastic .faceTitle,.art .faceTitle,.faceTitle+small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1.wordmark{font:700 16px/1.35 Comfortaa,Roboto,sans-serif;letter-spacing:-.028em;-webkit-text-stroke:.35px}
+header h1.wordmark span{font-weight:300;-webkit-text-stroke:0}
+header h1.wordmark,.plastic .faceTitle,.art .faceTitle,.faceTitle+small{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .faceTitle{max-width:57%}
 .faceTitle+small{max-width:34%}
 #fNames fieldset{margin:18px 0 0;padding:0;border:0;min-width:0}
@@ -592,6 +598,7 @@ html.gated body>:not(#welcome){visibility:hidden!important}
 #welcome::backdrop{background:#00e8b2}
 .welcomeBody{position:relative;text-align:center;min-height:max(100%,560px);padding:clamp(170px,29.8dvh,350px) 20px max(22px,env(safe-area-inset-bottom));background:linear-gradient(105deg,#00e4bd,#00ee9c) top/100% 54.6% no-repeat}
 .welcomeBrand{position:absolute;top:clamp(100px,20dvh,245px);left:50%;transform:translate(-50%,-50%);font-size:23px;letter-spacing:-1.3px;line-height:1}
+.welcomeBrand strong{font:700 21px/1 Comfortaa,Roboto,sans-serif;letter-spacing:-.028em;-webkit-text-stroke:.4px}
 .welcomeBrand svg{position:absolute;width:110px;left:50%;top:50%;transform:translate(-50%,-47%);fill:none;stroke:currentColor;stroke-width:3.8;stroke-linecap:round}
 .welcomeCard{background:white;border-radius:6px;max-width:430px;margin:auto;padding:27px 12px 0;box-shadow:0 12px 23px -6px #0003}
 #welcome h2{outline:none;display:block;font-weight:500;line-height:1.4;font-size:20px;margin:0;overflow-wrap:anywhere}
@@ -863,8 +870,7 @@ let names=readNames();
 const faceFor=t=>names.cards.find(c=>c?.id===t.id);
 const faceType=t=>Number(t.limite)>0?'Crédito':'Débito';
 function cardFace(t){
-  const c=faceFor(t);
-  if(!c)return `Bolsillo <small>${faceType(t)}</small>`;
+  const c=faceFor(t)||{};
   return `<span class="faceTitle">${esc(c.large||'Bolsillo')}</span><small>${esc(c.small||faceType(t))}</small>`;
 }
 function tCard(t){
@@ -1110,6 +1116,7 @@ function render(){
   document.body.classList.toggle('flujo',view==='traspasar');
   updateHeader();
   $('#view').innerHTML=VIEWS[view]();
+  fitNames();
   document.querySelectorAll('nav.tabs [data-go]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.go===view||(view==='cuenta'||view==='productos')&&b.dataset.go==='inicio'));
   document.querySelectorAll('nav.tabs [aria-current]').forEach(b=>b.setAttribute('aria-current','page'));
   window.scrollTo(0,sy);
@@ -1118,11 +1125,37 @@ function render(){
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const topBar=document.querySelector('header');
+function fitLabel(node,min){
+  node.style.removeProperty('font-size');
+  if(node.clientWidth&&node.scrollWidth>node.clientWidth+1){
+    const size=parseFloat(getComputedStyle(node).fontSize);
+    node.style.fontSize=Math.max(min,Math.floor(size*node.clientWidth/node.scrollWidth))+'px';
+  }
+}
+function fitNames(){
+  document.querySelectorAll('header .wordmark,.faceTitle,.faceTitle+small').forEach(node=>{
+    fitLabel(node,node.matches('small')?9:node.matches('h1')?12:16);
+  });
+}
+window.addEventListener('resize',fitNames);
+document.fonts.addEventListener('loadingdone',fitNames);
 function updateHeader(){
   document.body.classList.toggle('scrolled',scrollY>2);
-  const title=topBar.querySelector('h1'),label=view==='cuenta'&&scrollY>54?'Cuentas':(names.title||'Bolsillo');
-  title.classList.toggle('named',!!names.title);
-  if(title.textContent!==label)title.textContent=label;
+  const title=topBar.querySelector('h1'),account=view==='cuenta'&&scrollY>54;
+  const label=account?'Cuentas':(names.title||'Bolsillo');
+  if(title.textContent===label&&title.classList.contains('wordmark')===!account)return;
+  title.classList.toggle('wordmark',!account);
+  title.style.removeProperty('font-size');
+  // La segunda palabra o la segunda parte de un nombre compuesto va en trazo fino.
+  const boundary=account?null:label.match(/\s|[a-záéíóúüñ][A-ZÁÉÍÓÚÜÑ]/);
+  const split=boundary?boundary.index+boundary[0].length-1:-1;
+  title.textContent=split>0?label.slice(0,split):label;
+  if(split>0){
+    const tail=document.createElement('span');
+    tail.textContent=label.slice(split);
+    title.append(tail);
+  }
+  if(!account)fitLabel(title,12);
 }
 window.addEventListener('scroll',updateHeader,{passive:true});
 let accountY=0,clearPageMotion=null;
@@ -1485,7 +1518,7 @@ function sheetAvisos(){
   openSheet(head('Avisos'));
 }
 function sheetAyuda(){
-  openSheet(`${head('Ayuda · Bolsillo v22')}<div style="font-size:15px">
+  openSheet(`${head('Ayuda · Bolsillo v23')}<div style="font-size:15px">
    <p><b>Empezar:</b> en Perfil (arriba a la derecha) pon el nombre de tu cuenta y el saldo que tenía antes del primer movimiento que vayas a apuntar.</p>
    <p><b>Apuntar:</b> botón Añadir movimiento o Operar (abajo). Toca un movimiento para verlo, editarlo o borrarlo.</p>
    <p><b>Importar el extracto:</b> descarga los movimientos del banco en CSV y elige Operar → Importar extracto. Los que ya tenías no se repiten.</p>

@@ -1,7 +1,7 @@
 // Bolsillo: funciona sin conexión. La página se pide primero a la red (para coger las actualizaciones)
 // y, si no hay conexión, sale de la caché. Iconos y fuentes, de la caché.
-const CACHE = 'bolsillo-v22';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './roboto.woff2'];
+const CACHE = 'bolsillo-v23';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './roboto.woff2','./comfortaa.woff2','./montserrat.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE.map(path=>new Request(path,{cache:'reload'})))).then(() => self.skipWaiting()));
